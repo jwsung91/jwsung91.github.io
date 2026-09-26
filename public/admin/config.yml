@@ -1,37 +1,33 @@
-# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.221.1/schema/sveltia-cms.json
 
 backend:
   name: github
   repo: jwsung91/jwsung91.github.io
   branch: main
   base_url: https://jwsung91-github-io.jwsung91.workers.dev
-
-media_folder: "public/images"
-public_folder: "/images"
+media_folder: public/images
+public_folder: /images
 media_libraries:
   default:
     config:
       max_file_size: 5242880
       slugify_filename: true
-
 site_url: https://jwsung91.github.io
 display_url: https://jwsung91.github.io
-
 output:
   omit_empty_optional_fields: true
   yaml:
     quote: none
     indent_size: 2
     indent_sequences: true
-
 collections:
-  - name: "blog"
-    label: "Blog"
-    folder: "src/content/blog"
+  - name: blog
+    label: 글
+    folder: src/content/blog
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    extension: "md"
-    format: "frontmatter"
+    extension: md
+    format: frontmatter
     summary: "{{title}} - {{date}}"
     sortable_fields:
       - title
@@ -41,169 +37,179 @@ collections:
       - series
       - seriesOrder
     view_groups:
-      - label: "Project"
+      - label: 프로젝트
         field: project
-      - label: "Series"
+      - label: 시리즈
         field: series
-      - label: "Kind"
+      - label: 글의 성격
         field: kind
     view_filters:
-      - label: "Draft"
+      - label: 초안
         field: draft
         pattern: true
     fields:
-      - label: "Title"
-        name: "title"
-        widget: "string"
+      - label: 제목
+        name: title
+        widget: string
         required: true
-
-      - label: "Date"
-        name: "date"
-        widget: "datetime"
-        format: "YYYY-MM-DD"
-        date_format: "YYYY-MM-DD"
-        time_format: false
+      - label: 요약
+        name: description
+        widget: string
         required: true
-
-      - label: "Updated At"
-        name: "updatedAt"
-        widget: "datetime"
-        format: "YYYY-MM-DD"
-        date_format: "YYYY-MM-DD"
-        time_format: false
-        required: false
-        hint: "실질적으로 내용을 수정한 경우에만 입력합니다."
-
-      - label: "Project"
-        name: "project"
-        widget: "select"
-        required: false
-        hint: "프로젝트와 직접 관련 없는 개인 공부 글이면 비워둡니다."
-        options:
-          - { label: "wirestead", value: "wirestead" }
-          - { label: "AI Curator", value: "ai-curator" }
-          - { label: "Site", value: "site" }
-
-      - label: "Kind"
-        name: "kind"
-        widget: "select"
-        required: true
-        hint: "글의 성격을 선택합니다."
-        options:
-          - { label: "Design", value: "design" }
-          - { label: "Implementation", value: "implementation" }
-          - { label: "Retrospective", value: "retrospective" }
-          - { label: "Study", value: "study" }
-          - { label: "Note", value: "note" }
-          - { label: "Devlog", value: "devlog" }
-
-      - label: "Tags"
-        name: "tags"
-        widget: "list"
-        required: false
-        hint: "보조 키워드입니다. 메인 탐색 UI에는 노출하지 않고 관련 글/SEO 용도로 사용합니다."
-
-      - label: "Description"
-        name: "description"
-        widget: "string"
-        required: true
-        hint: "검색 결과와 글 목록에 표시됩니다. 40~180자로 작성하세요."
+        hint: 검색 결과와 글 목록에 표시됩니다. 40~180자로 작성하세요.
         pattern:
-          - "^.{40,180}$"
-          - "description은 40~180자로 작성해주세요."
-
-      - label: "Series"
-        name: "series"
-        widget: "select"
-        required: false
-        hint: "연속 글이 아니라면 비워둡니다."
+          - ^.{40,180}$
+          - description은 40~180자로 작성해주세요.
+      - label: 본문
+        name: body
+        widget: markdown
+        required: true
+        editor_components:
+          - code-block
+          - image
+        modes:
+          - raw
+          - rich_text
+        hint: Markdown 원문 편집이 기본입니다. 수식·Mermaid·출처 툴팁은 실제 페이지에서 확인하세요.
+      - label: 글의 성격
+        name: kind
+        widget: select
+        required: true
+        hint: 글의 성격을 선택합니다.
         options:
-          - { label: "wirestead 설계 노트", value: "wirestead-design" }
-          - {
-              label: "AI Curator 파이프라인 구축기",
-              value: "ai-curator-pipeline",
-            }
-          - { label: "LLM Core", value: "llm-core" }
-          - { label: "LLM Training", value: "llm-training" }
-
-      - label: "Series Order"
-        name: "seriesOrder"
-        widget: "number"
-        value_type: "int"
+          - label: 설계
+            value: design
+          - label: 구현
+            value: implementation
+          - label: 회고
+            value: retrospective
+          - label: 학습
+            value: study
+          - label: 노트
+            value: note
+          - label: 개발 일지
+            value: devlog
+      - label: 프로젝트
+        name: project
+        widget: select
+        required: false
+        hint: 프로젝트와 직접 관련 없는 개인 공부 글이면 비워둡니다.
+        options:
+          - label: wirestead
+            value: wirestead
+          - label: AI Curator
+            value: ai-curator
+          - label: Site
+            value: site
+      - label: 태그
+        name: tags
+        widget: list
+        required: false
+        hint: 선택 사항입니다. 저장 시 공백·중복을 정리하고 소문자로 바꿉니다.
+      - label: 시리즈
+        name: series
+        widget: select
+        required: false
+        hint: 연속 글이 아니라면 비워둡니다.
+        options:
+          - label: wirestead 설계 노트
+            value: wirestead-design
+          - label: AI Curator 파이프라인 구축기
+            value: ai-curator-pipeline
+          - label: LLM Core
+            value: llm-core
+          - label: LLM Training
+            value: llm-training
+      - label: 시리즈 순서
+        name: seriesOrder
+        widget: number
+        value_type: int
         min: 1
         step: 1
         required: false
-        hint: "같은 시리즈 안에서 읽을 순서입니다."
-
-      - label: "Sources"
-        name: "sources"
-        widget: "list"
+        hint: 시리즈를 선택하면 필수입니다. 같은 시리즈의 다른 글과 겹치지 않는 양의 정수를 입력하세요.
+      - label: 출처
+        name: sources
+        widget: sources
         required: false
-        summary: "[{{fields.id}}] {{fields.title}}"
-        hint: "본문에서 [1](#source-1) 형식으로 연결합니다."
-        fields:
-          - {
-              label: "Number",
-              name: "id",
-              widget: "number",
-              value_type: "int",
-              min: 1,
-            }
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "URL", name: "url", widget: "string" }
-          - { label: "Publisher / Author", name: "publisher", widget: "string" }
-          - { label: "Supported scope", name: "note", widget: "text" }
-
-      - label: "Draft"
-        name: "draft"
-        widget: "boolean"
-        default: false
-        required: false
-
-      - label: "Body"
-        name: "body"
-        widget: "markdown"
+        default: []
+        hint: 출처 추가 시 번호가 부여됩니다. 인용 문법을 복사해 본문에 붙여 넣으세요. 기존 번호는 자동으로 바뀌지 않습니다.
+      - label: 작성일
+        name: date
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
         required: true
-        editor_components:
-          - "code-block"
-          - "image"
-
-  - name: "about"
-    label: "About"
+        hint: 글 주소에 사용됩니다. 기존 글의 내용 수정에는 수정일을 사용하세요. 미래 날짜도 예약 발행되지 않습니다.
+      - label: 수정일
+        name: updatedAt
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        required: false
+        hint: 실질적으로 내용을 수정한 경우에만 입력합니다.
+      - label: 초안 — 사이트에 표시하지 않음
+        name: draft
+        widget: boolean
+        default: true
+        required: false
+        hint: 새 글은 초안으로 시작합니다. 끄고 저장하면 검증·배포 후 공개됩니다. 초안도 Git 저장소에는 저장됩니다.
+    preview_path: blog/{{slug}}/
+    preview_path_date_field: date
+  - name: about
+    label: 소개
     files:
-      - label: "About Page"
-        name: "about"
-        file: "src/content/about.md"
+      - label: 소개 페이지
+        name: about
+        file: src/content/about.md
         fields:
-          - {
-              label: "Title",
-              name: "title",
-              widget: "hidden",
-              default: "About",
-            }
-          - { label: "Body", name: "body", widget: "markdown" }
-
-  - name: "projects"
-    label: "Projects"
-    folder: "src/content/projects"
+          - label: Title
+            name: title
+            widget: hidden
+            default: About
+          - label: 본문
+            name: body
+            widget: markdown
+            modes:
+              - raw
+              - rich_text
+        preview_path: about/
+  - name: projects
+    label: 프로젝트
+    folder: src/content/projects
     create: true
-    extension: "md"
-    format: "frontmatter"
+    extension: md
+    format: frontmatter
     fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "string" }
-      - {
-          label: "Status",
-          name: "status",
-          widget: "select",
-          options: ["active", "wip", "archived"],
-        }
-      - {
-          label: "Repository URL",
-          name: "repo",
-          widget: "string",
-          required: false,
-        }
-      - { label: "Project URL", name: "url", widget: "string", required: false }
-      - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Order", name: "order", widget: "number", default: 99 }
+      - label: 이름
+        name: title
+        widget: string
+      - label: 설명
+        name: description
+        widget: string
+      - label: 상태
+        name: status
+        widget: select
+        options:
+          - active
+          - wip
+          - archived
+      - label: 저장소 URL
+        name: repo
+        widget: string
+        required: false
+      - label: 프로젝트 URL
+        name: url
+        widget: string
+        required: false
+      - label: 태그
+        name: tags
+        widget: list
+        required: false
+      - label: 표시 순서
+        name: order
+        widget: number
+        default: 99
+    preview_path: projects/{{slug}}/

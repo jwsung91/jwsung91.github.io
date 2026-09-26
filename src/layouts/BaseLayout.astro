@@ -16,6 +16,7 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   structuredData?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   ogType = 'website',
   ogImage = '/og-default.png',
   structuredData,
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(
@@ -56,6 +58,7 @@ const structuredDataJson = structuredData
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {
       googleSiteVerification && (
         <meta

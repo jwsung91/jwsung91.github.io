@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PostMetaBadges from '../../components/PostMetaBadges.astro';
 import RelatedProject from '../../components/RelatedProject.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
@@ -14,8 +14,13 @@ import {
 
 export async function getStaticPaths() {
   const posts = await getPublishedBlogPosts();
+  // Only the explicitly enabled local dev server can render unpublished posts.
+  const drafts =
+    import.meta.env.DEV && process.env.CMS_PREVIEW_DRAFTS === 'true'
+      ? await getCollection('blog', ({ data }) => data.draft)
+      : [];
 
-  return posts.map((post) => ({
+  return [...posts, ...drafts].map((post) => ({
     params: { slug: post.id.replace(/\.md$/, '') },
     props: { post, seriesNav: getBlogSeriesNav(post, posts) },
   }));
@@ -59,9 +64,17 @@ const blogPostingStructuredData = {
   description={pageDescription}
   ogType="article"
   structuredData={blogPostingStructuredData}
+  noindex={post.data.draft}
 >
   <main class="blog-post-layout">
     <article class="blog-article" data-reader-root data-reader-size-step="2">
+      {
+        post.data.draft && (
+          <p class="reading-guide mb-6" role="status">
+            로컬 초안 미리보기 · 공개 사이트에는 표시되지 않습니다.
+          </p>
+        )
+      }
       <header class="mb-10">
         <div class="mb-4 flex flex-wrap items-center gap-3">
           <span

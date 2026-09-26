@@ -1,0 +1,66 @@
+.cms-sources fieldset {
+  border: 1px solid #8888;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-block: 0.75rem;
+  min-width: 0;
+}
+
+.cms-sources label {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.7rem;
+}
+
+.cms-sources input,
+.cms-sources textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #8888;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.cms-sources button {
+  margin: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #8888;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cms-sources button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cms-sources :focus-visible {
+  outline: 2px solid #3980dd;
+  outline-offset: 2px;
+}
+
+.cms-sources code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.cms-blog-preview {
+  max-width: 48rem;
+  margin: auto;
+  padding: 1.5rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  font-family: system-ui, sans-serif;
+}
+
+.cms-blog-preview .cms-preview-status,
+.cms-blog-preview aside {
+  border-inline-start: 3px solid #3980dd;
+  padding: 0.5rem 1rem;
+  background: #3980dd12;
+}

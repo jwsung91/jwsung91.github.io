@@ -1,3 +1,4 @@
+import { validateBlogEntry } from '../public/admin/content-rules.js';
 import matter from 'gray-matter';
 import fg from 'fast-glob';
 import fs from 'node:fs/promises';
@@ -11,12 +12,6 @@ const files = await fg('src/content/blog/**/*.md', {
 
 const taxonomy = JSON.parse(
   await fs.readFile('src/data/taxonomy.json', 'utf8'),
-);
-
-const allowedKinds = new Set(taxonomy.kinds.map((k) => k.id));
-const allowedProjects = new Set(taxonomy.projects.map((p) => p.id));
-const seriesMeta = Object.fromEntries(
-  taxonomy.series.map((s) => [s.id, { project: s.project }]),
 );
 
 let hasError = false;
@@ -86,158 +81,18 @@ for (const file of files) {
     }
   }
 
-  if (!data.title || typeof data.title !== 'string') {
-    fail(currentFile, 'title이 없습니다.');
+  for (const message of validateBlogEntry(data, content, taxonomy)) {
+    fail(currentFile, message);
   }
-
-  if ('category' in data) {
-    fail(
-      currentFile,
-      'category field는 더 이상 사용하지 않습니다. kind를 사용하세요.',
-    );
-  }
-
-  if ('topic' in data) {
-    fail(
-      currentFile,
-      'topic field는 더 이상 사용하지 않습니다. tags를 사용하세요.',
-    );
-  }
-
-  if (!allowedKinds.has(data.kind)) {
-    fail(currentFile, `kind가 올바르지 않습니다: ${data.kind}`);
-  }
-
-  if (
-    data.project &&
-    (typeof data.project !== 'string' || !/^[a-z0-9-]+$/.test(data.project))
-  ) {
-    fail(
-      currentFile,
-      `project는 올바른 슬러그 형식(소문자, 숫자, -)이어야 합니다: ${data.project}`,
-    );
-  } else if (data.project && !allowedProjects.has(data.project)) {
-    fail(currentFile, `project가 올바르지 않습니다: ${data.project}`);
-  }
-
-  if (
-    !data.description ||
-    typeof data.description !== 'string' ||
-    data.description.length < 40 ||
-    data.description.length > 180
-  ) {
-    fail(currentFile, 'description은 40~180자 문자열이어야 합니다.');
-  }
-
-  if (!Array.isArray(data.tags)) {
-    fail(currentFile, 'tags는 배열이어야 합니다.');
-  } else {
-    const seenTags = new Set();
-
-    for (const rawTag of data.tags) {
-      const tag = typeof rawTag === 'string' ? rawTag.trim() : '';
-
-      if (!tag) {
-        fail(currentFile, 'tags에 빈 값이 있습니다.');
-        continue;
-      }
-
-      const normalized = tag.toLowerCase();
-
-      if (tag !== normalized) {
-        fail(currentFile, `tag는 소문자로 작성해야 합니다: ${tag}`);
-      }
-
-      if (seenTags.has(normalized)) {
-        fail(currentFile, `중복 tag가 있습니다: ${tag}`);
-      }
-
-      seenTags.add(normalized);
-    }
-  }
-
-  if (data.series) {
-    if (!Number.isInteger(data.seriesOrder)) {
-      fail(currentFile, 'series가 있으면 정수 seriesOrder가 필요합니다.');
-    } else {
-      const key = `${data.series}:${data.seriesOrder}`;
-
-      if (seriesOrders.has(key)) {
-        fail(
-          currentFile,
-          `seriesOrder가 중복됩니다. 이미 사용한 파일: ${seriesOrders.get(key)}`,
-        );
-      }
-
-      seriesOrders.set(key, currentFile);
-    }
-
-    const meta = seriesMeta[data.series];
-
-    if (!meta) {
-      fail(currentFile, `series가 올바르지 않습니다: ${data.series}`);
-    }
-
-    if (meta?.project && data.project !== meta.project) {
+  if (data.series && Number.isInteger(data.seriesOrder)) {
+    const key = `${data.series}:${data.seriesOrder}`;
+    if (seriesOrders.has(key)) {
       fail(
         currentFile,
-        `series ${data.series}는 project ${meta.project}와 함께 사용해야 합니다.`,
+        `seriesOrder가 중복됩니다. 이미 사용한 파일: ${seriesOrders.get(key)}`,
       );
     }
-  }
-
-  if (!data.series && data.seriesOrder !== undefined) {
-    fail(currentFile, 'seriesOrder는 series가 있을 때만 사용할 수 있습니다.');
-  }
-
-  const sources = data.sources ?? [];
-  const sourceIds = new Set();
-  if (!Array.isArray(sources)) {
-    fail(currentFile, 'sources는 배열이어야 합니다.');
-  } else {
-    for (const source of sources) {
-      if (!source || !Number.isInteger(source.id) || source.id < 1) {
-        fail(currentFile, '출처 id는 양의 정수여야 합니다.');
-        continue;
-      }
-      if (sourceIds.has(source.id))
-        fail(currentFile, `출처 번호가 중복됩니다: ${source.id}`);
-      sourceIds.add(source.id);
-      for (const key of ['title', 'publisher', 'note']) {
-        if (typeof source[key] !== 'string' || !source[key].trim())
-          fail(currentFile, `출처 ${source.id}의 ${key}가 비어 있습니다.`);
-      }
-      try {
-        const url = new URL(source.url);
-        if (!['https:', 'http:'].includes(url.protocol))
-          throw new Error('unsupported protocol');
-      } catch {
-        fail(currentFile, `출처 ${source.id}의 URL은 HTTP(S) 주소여야 합니다.`);
-      }
-    }
-  }
-  // Code examples are not citations. Both backtick and tilde fences are supported.
-  let fence = null;
-  const prose = content
-    .split('\n')
-    .filter((line) => {
-      const match = line.match(/^ {0,3}(`{3,}|~{3,})/);
-      if (match) {
-        if (!fence) fence = match[1];
-        else if (match[1][0] === fence[0] && match[1].length >= fence.length)
-          fence = null;
-        return false;
-      }
-      return !fence;
-    })
-    .join('\n')
-    .replace(/`+[^`]*`+/g, '');
-  for (const citation of prose.matchAll(/\]\(#source-(\d+)\)/g)) {
-    if (!sourceIds.has(Number(citation[1])))
-      fail(
-        currentFile,
-        `본문의 출처 ${citation[1]}에 해당하는 sources 항목이 없습니다.`,
-      );
+    seriesOrders.set(key, currentFile);
   }
 
   if (content.includes('{: .prompt-')) {

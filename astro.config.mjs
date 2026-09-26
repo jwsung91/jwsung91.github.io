@@ -87,7 +87,11 @@ const legacyRedirects = {
 
 export default defineConfig({
   site: 'https://jwsung91.github.io',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith('/admin/'),
+    }),
+  ],
   redirects: { ...legacyRedirects, '/now': '/' },
   markdown: {
     processor: unified({

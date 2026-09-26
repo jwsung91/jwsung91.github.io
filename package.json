@@ -18,7 +18,9 @@
     "content:check": "node scripts/check-content.mjs",
     "content:fix": "node scripts/check-content.mjs --fix && npm run format:content",
     "fix": "node scripts/check-content.mjs --fix && markdownlint-cli2 --fix && npm run format:content && npm run format:site",
-    "check": "npm run format:check && npm run lint:md && npm run content:check && npm run build"
+    "check": "npm run format:check && npm run lint:md && npm run test:cms && npm run content:check && npm run build",
+    "dev:drafts": "CMS_PREVIEW_DRAFTS=true astro dev --host 127.0.0.1",
+    "test:cms": "node scripts/cms-authoring.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.18",
