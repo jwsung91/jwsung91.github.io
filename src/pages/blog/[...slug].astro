@@ -71,7 +71,8 @@ const blogPostingStructuredData = {
       {
         post.data.draft && (
           <p class="reading-guide mb-6" role="status">
-            로컬 초안 미리보기 · 공개 사이트에는 표시되지 않습니다.
+            로컬 초안 미리보기 · 공개 사이트에는 표시되지 않습니다. 미완성
+            출처는 아래 출처 목록에서 생략됩니다.
           </p>
         )
       }
@@ -101,6 +102,14 @@ const blogPostingStructuredData = {
             <p class="font-serif text-base leading-relaxed text-stone-600 dark:text-stone-400">
               {post.data.description}
             </p>
+          )
+        }
+        {
+          post.data.updateNote && (
+            <aside class="content-update-note" aria-label="주요 변경 설명">
+              <span class="font-semibold">내용 보완</span> ·{' '}
+              {post.data.updateNote}
+            </aside>
           )
         }
       </header>

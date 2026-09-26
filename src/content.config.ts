@@ -1,6 +1,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { kindIds, projectIds, seriesIds } from './lib/taxonomy';
+import taxonomy from './data/taxonomy.json';
+import { validateBlogEntry } from '../public/admin/content-rules.js';
 
 const emptyToUndefined = (value: unknown) =>
   value === '' || value === null ? undefined : value;
@@ -28,66 +30,61 @@ const projects = defineCollection({
   }),
 });
 
+const sourceSchema = z.object({
+  id: z.number().int().positive(),
+  title: z.string().trim().min(1),
+  url: z
+    .string()
+    .url()
+    .refine((value) => /^https?:\/\//i.test(value)),
+  publisher: z.string().trim().min(1),
+  note: z.string().trim().min(1),
+});
+
+// Incomplete draft metadata stays in Markdown. Only the rendered draft gets
+// fallbacks and complete, safe sources; publishing still requires every field.
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z
     .object({
-      title: z.string().min(1),
+      title: z.string().trim().min(1),
       date: z.coerce.date(),
       updatedAt: optionalDate,
+      updateNote: z.preprocess(emptyToUndefined, z.string().optional()),
       sources: z
         .array(
           z.object({
-            id: z.number().int().positive(),
-            title: z.string().min(1),
-            url: z
-              .string()
-              .url()
-              .refine(
-                (value) => /^https?:\/\//.test(value),
-                'HTTP(S) URL을 입력하세요.',
-              ),
-            publisher: z.string().min(1),
-            note: z.string().min(1),
+            id: optionalPositiveInt,
+            title: z.string().default(''),
+            url: z.string().default(''),
+            publisher: z.string().default(''),
+            note: z.string().default(''),
           }),
         )
         .default([]),
       project: z.preprocess(emptyToUndefined, z.enum(projectIds).optional()),
-      kind: z.enum(kindIds),
-
+      kind: z.preprocess(emptyToUndefined, z.enum(kindIds).optional()),
       tags: z.array(z.string()).default([]),
-      description: z.string().min(40).max(180),
+      description: z.string().default(''),
       series: z.preprocess(emptyToUndefined, z.enum(seriesIds).optional()),
       seriesOrder: optionalPositiveInt,
       draft: z.boolean().default(false),
     })
     .superRefine((data, ctx) => {
-      if (
-        new Set(data.sources.map((source) => source.id)).size !==
-        data.sources.length
-      ) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['sources'],
-          message: '출처 번호는 중복될 수 없습니다.',
-        });
+      for (const message of validateBlogEntry(data, '', taxonomy, {
+        checkBody: false,
+      })) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message });
       }
-      if (data.series && data.seriesOrder === undefined) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['seriesOrder'],
-          message: 'series가 있으면 seriesOrder도 필요합니다.',
-        });
-      }
-
-      if (!data.series && data.seriesOrder !== undefined) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['seriesOrder'],
-          message: 'seriesOrder는 series가 있을 때만 사용할 수 있습니다.',
-        });
-      }
-    }),
+    })
+    .transform((data) => ({
+      ...data,
+      kind: data.kind ?? 'note',
+      sources: data.sources.filter(
+        (source): source is z.infer<typeof sourceSchema> =>
+          sourceSchema.safeParse(source).success,
+      ),
+    })),
 });
 
 const about = defineCollection({

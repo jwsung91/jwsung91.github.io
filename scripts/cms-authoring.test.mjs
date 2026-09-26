@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
+import { writingTemplates } from '../public/admin/writing-templates.js';
 import { load } from 'js-yaml';
 import {
   citationMarkdown,
@@ -13,6 +14,7 @@ import {
 const taxonomy = JSON.parse(fs.readFileSync('src/data/taxonomy.json', 'utf8'));
 const valid = {
   title: '검증 예시',
+  body: '검증할 본문입니다.',
   date: '2026-09-26',
   kind: 'note',
   description:
@@ -25,7 +27,7 @@ const source = {
   publisher: '작성자',
   note: '본문의 설명을 뒷받침하는 자료입니다.',
 };
-const validate = (data = {}, body = '') =>
+const validate = (data = {}, body = valid.body) =>
   validateBlogEntry({ ...valid, ...data }, body, taxonomy);
 
 test('optional tags can be omitted; malformed types still fail', () => {
@@ -115,8 +117,9 @@ async function getCmsExtensions() {
   let sourcesControl;
   const code = fs
     .readFileSync('public/admin/authoring.js', 'utf8')
-    .replace(/^import[\s\S]*?from '\.\/content-rules.js';/, '');
+    .replace(/^import[\s\S]*?from '[^']+';/gm, '');
   const context = {
+    writingTemplates,
     citationMarkdown,
     nextSourceId,
     normalizeTags,
@@ -157,6 +160,10 @@ function entry(data, { collection = 'blog', newRecord = false } = {}) {
         path: 'src/content/blog/2026-09-26-example.md',
       }[key];
     },
+    deleteIn(path) {
+      delete data[path.at(-1)];
+      return this;
+    },
     setIn(path, value) {
       return { ...data, [path.at(-1)]: value };
     },
@@ -195,4 +202,66 @@ test('source control reads the full entry when Sveltia passes an empty array pla
   };
   assert.deepEqual(sourcesControl.sources.call(instance), [source]);
   assert.equal(sourcesControl.sources.call({ props: { value: '' } }).length, 0);
+});
+
+test('a minimal draft can be saved but cannot be published unchanged', () => {
+  const draft = { title: '메모', date: '2026-09-26', draft: true };
+  assert.deepEqual(validateBlogEntry(draft, '생각을 적는 중', taxonomy), []);
+  const errors = validateBlogEntry(draft, '생각을 적는 중', taxonomy, {
+    publishing: true,
+  });
+  assert.ok(errors.some((error) => error.includes('요약')));
+  assert.ok(errors.some((error) => error.includes('글의 성격')));
+  assert.ok(validate({ draft: false }, '').length);
+});
+
+test('unfinished draft sources and series can be completed later', () => {
+  const draft = {
+    draft: true,
+    sources: [{ id: 1, url: 'https://' }],
+    series: 'llm-core',
+    seriesOrder: '',
+  };
+  assert.deepEqual(validate(draft, '[2](#source-2)'), []);
+  assert.ok(validate({ ...draft, draft: false }, '[2](#source-2)').length);
+  assert.ok(validate({ draft: true, title: '   ' }).length);
+  assert.ok(validate({ draft: true, date: 'invalid' }).length);
+});
+
+test('major update descriptions require a date when publishing', () => {
+  assert.ok(
+    validate({ updateNote: '설명 보완' }).some((error) =>
+      error.includes('수정일'),
+    ),
+  );
+  assert.deepEqual(validate({ draft: true, updateNote: '보완 예정' }), []);
+  assert.deepEqual(
+    validate({ updateNote: '설명 보완', updatedAt: '2026-09-26' }),
+    [],
+  );
+});
+
+test('templates provide distinct optional outlines without invented results', () => {
+  assert.equal(new Set(writingTemplates.map(({ id }) => id)).size, 4);
+  assert.ok(
+    writingTemplates.every(
+      ({ body }) => body.startsWith('## ') && body.includes('<!--'),
+    ),
+  );
+});
+
+test('preSave strips the writing helper and enforces publishing checks on transition', async () => {
+  const { hook } = await getCmsExtensions();
+  const data = {
+    title: '메모',
+    date: '2026-09-26',
+    draft: true,
+    writingGuide: '',
+  };
+  assert.doesNotThrow(() => hook({ entry: entry(data) }));
+  assert.equal('writingGuide' in data, false);
+  assert.throws(
+    () => hook({ entry: entry({ ...data, draft: false }) }),
+    /요약/,
+  );
 });

@@ -55,15 +55,16 @@ collections:
       - label: 요약
         name: description
         widget: string
-        required: true
-        hint: 검색 결과와 글 목록에 표시됩니다. 40~180자로 작성하세요.
-        pattern:
-          - ^.{40,180}$
-          - description은 40~180자로 작성해주세요.
+        required: false
+        hint: 초안에서는 비워두어도 됩니다. 공개 전에는 글의 문제·선택·결과를 40~180자로 정리하세요.
+      - name: writingGuide
+        label: 작성 도움
+        widget: writing-guide
+        required: false
       - label: 본문
         name: body
         widget: markdown
-        required: true
+        required: false
         editor_components:
           - code-block
           - image
@@ -74,8 +75,8 @@ collections:
       - label: 글의 성격
         name: kind
         widget: select
-        required: true
-        hint: 글의 성격을 선택합니다.
+        required: false
+        hint: 초안에서는 나중에 선택해도 됩니다. 공개 전에 글의 성격을 선택하세요.
         options:
           - label: 설계
             value: design
@@ -142,6 +143,7 @@ collections:
         time_format: false
         required: true
         hint: 글 주소에 사용됩니다. 기존 글의 내용 수정에는 수정일을 사용하세요. 미래 날짜도 예약 발행되지 않습니다.
+        default: "{{now}}"
       - label: 수정일
         name: updatedAt
         widget: datetime
@@ -150,12 +152,17 @@ collections:
         time_format: false
         required: false
         hint: 실질적으로 내용을 수정한 경우에만 입력합니다.
+      - name: updateNote
+        label: 주요 변경 설명
+        widget: text
+        required: false
+        hint: 실험 결과 추가나 설명 정정처럼 중요한 변경만 한두 문장으로 기록하세요. 공개 시 수정일도 함께 입력합니다.
       - label: 초안 — 사이트에 표시하지 않음
         name: draft
         widget: boolean
         default: true
         required: false
-        hint: 새 글은 초안으로 시작합니다. 끄고 저장하면 검증·배포 후 공개됩니다. 초안도 Git 저장소에는 저장됩니다.
+        hint: 제목과 메모만으로 초안을 저장할 수 있습니다. 끄고 저장할 때 공개에 필요한 내용을 검사합니다. 초안도 Git 저장소에는 저장됩니다.
     preview_path: blog/{{slug}}/
     preview_path_date_field: date
   - name: about

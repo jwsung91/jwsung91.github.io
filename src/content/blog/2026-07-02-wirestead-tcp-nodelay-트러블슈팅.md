@@ -9,9 +9,10 @@ tags:
   - tcp
   - latency
   - benchmarking
-description: TCP payload 4096B부터 p50이 44ms로 고정되던 원인을 Nagle과 delayed ACK 조합으로 추적하고, 라이브러리 기본값을 tcp_no_delay=true로 바꾼 기록이다.
+description: TCP payload 4096B 이상에서 관찰한 약 44ms 지연을 바탕으로 Nagle과 delayed ACK의 상호작용을 의심하고, TCP 기본값을 변경한 판단과 남은 검증을 정리했다.
 draft: false
 updatedAt: 2026-09-26
+updateNote: 관찰한 수치와 원인 가설을 구분하고, 테스트 통과가 지연 개선을 입증하지 않는다는 점과 추가 검증 항목을 정리했습니다.
 sources:
   - id: 1
     title: 'RFC 1122 — TCP: When to Send an ACK Segment'
@@ -25,123 +26,45 @@ sources:
     note: 'Nagle 알고리즘과 애플리케이션에서 비활성화할 수 있어야 한다는 요구를 설명합니다.'
 ---
 
-> **검증 범위:** 아래는 당시의 분석과 변경 기록이다. 현재 글에는 통신 경로·OS·커널, 원시 측정 로그, 동일 조건의 수정 후 비교 결과가 포함되어 있지 않다. 44ms의 원인 분석은 당시의 판단으로 읽어야 하며, 지연 개선의 정량 검증은 남아 있다.
+## 관찰: 4096B 이상에서 p50이 약 44ms로 증가했다
 
-## 도입: 4096B부터 튄 44ms 지연의 원인은 TCP 기본값
+wirestead v0.8.2의 TCP 벤치마크 기록에서는 payload가 `4096B` 이상일 때 p50 latency가 약 `44ms`로 증가했다. 당시에는 Nagle 알고리즘과 delayed ACK의 상호작용을 의심했고, 요청-응답 통신을 고려해 `tcp_no_delay` 기본값을 `true`로 바꿨다.
 
-`wirestead`는 TCP, UDP, Serial, UDS를 하나의 인터페이스로 감싸는 transport 계층을 제공한다. 이 글은 그중 TCP 벤치마크에서 발견한 44ms 지연 패턴과, 그 원인을 `TCP_NODELAY` 기본값까지 추적해 수정한 기록이다.
+다만 이 글에 남아 있는 자료만으로 원인이나 개선 폭을 확정할 수는 없다. 통신 경로, OS·커널, 원시 측정 로그와 동일 조건의 수정 후 비교 결과가 빠져 있다. 아래는 당시 관찰과 설계 판단을 구분해서 정리한 기록이다.
 
-문제는 TCP payload가 `4096B` 이상일 때부터 p50 latency가 약 `44ms`로 튀는 것이었다. 일시적인 outlier가 아니라, 10000번 반복 중 10000번 모두 같은 구간에서 재현됐다.
+| payload (B) | p50 (µs) |
+| ----------- | -------- |
+| 64          | 131      |
+| 256         | 122      |
+| 1024        | 124      |
+| 4096        | 43997    |
+| 16384       | 43994    |
+| 65536       | 43983    |
 
-핵심은 다음과 같다.
+이 표에서 확인할 점은 `1024B`와 `4096B` 사이의 큰 지연 차이다. 당시 메모에는 크기별 10000회 반복에서 같은 패턴이 관찰됐다고 적혀 있지만, 개별 샘플 로그는 이 글에 첨부되어 있지 않다. p50만으로 모든 요청이 같은 지연을 겪었다고 판단할 수는 없다.
 
-| 항목      | 내용                                                       |
-| --------- | ---------------------------------------------------------- |
-| 증상      | TCP payload `4096B` 이상에서 p50이 약 `44ms`로 급증        |
-| 재현성    | 10000회 반복 중 10000회 동일 패턴                          |
-| 원인      | Nagle 알고리즘과 delayed ACK 조합                          |
-| 직접 원인 | `tcp_no_delay` 기본값이 config와 wrapper 양쪽 모두 `false` |
-| 수정      | TCP client/server 기본값을 `tcp_no_delay = true`로 변경    |
-| 검증      | `scripts/verify.sh` 기준 665개 테스트 통과                 |
+## 가설: Nagle과 delayed ACK이 함께 영향을 주었을 수 있다
 
-결론부터 말하면, 벤치마크 수치가 이상했던 이유는 TCP 자체의 성능 문제가 아니었다. 라이브러리 기본값이 저지연 통신에 맞지 않았고, 그 결과 특정 payload 크기부터 Nagle 알고리즘과 delayed ACK이 반복적으로 충돌하고 있었다.
-
-```mermaid
-mindmap
-  root((TCP 44ms Latency Spike))
-    증상
-      payload 4096B 이상 p50 44ms
-      10000회 전부 재현
-    원인
-      Nagle algorithm
-      delayed ACK
-      tcp_no_delay false
-    수정
-      config 기본값 true
-      wrapper 빌더 기본값 true
-    결정
-      벤치마크가 아니라 라이브러리 기본값 수정
-    검증
-      verify.sh
-      665개 테스트 통과
-```
-
-## 증상: 1024B까지는 정상, 4096B부터 44ms
-
-현재 글에 남아 있는 측정 조건은 다음과 같다. 통신 경로와 OS·커널 정보는 확인되지 않아, 아래 수치를 다른 환경의 성능 기준으로 사용할 수는 없다.
-
-| 항목      | 값                          |
-| --------- | --------------------------- |
-| 버전      | wirestead v0.8.2            |
-| 통신 경로 | 기록 미확인                 |
-| OS / 커널 | 기록 미확인                 |
-| 측정 방식 | payload 크기별 10000회 반복 |
-| 지표      | p50 (중앙값)                |
-
-이 조건에서 벤치마크 결과에 이상한 패턴이 보였다.
-
-| payload  | p50 (us)  |
-| -------- | --------- |
-| 64       | 131       |
-| 256      | 122       |
-| 1024     | 124       |
-| **4096** | **43997** |
-| 16384    | 43994     |
-| 65536    | 43983     |
-
-`1024B`까지는 p50이 100us대였다. 그런데 `4096B`부터는 p50이 약 `44,000us`, 즉 `44ms` 근처로 고정됐다.
-
-```mermaid
-flowchart LR
-    A["payload 64~1024B"] -->|"p50 100~130us"| B[정상]
-    C["payload 4096B+"] -->|"p50 약 44ms"| D[비정상]
-```
-
-가끔 튀는 지연이라면 네트워크 잡음이나 스케줄링 이슈로 넘길 수 있다. 하지만 이번 패턴은 달랐다.
-
-- 특정 payload 크기부터만 발생했다.
-- 지연 폭이 거의 일정했다.
-- 10000번 반복 중 10000번 모두 재현됐다.
-
-이 정도 재현성이면 우연이 아니라 구조적인 원인이 있다고 봐야 했다.
-
-## 원인: Nagle 알고리즘과 delayed ACK 조합
-
-Delayed ACK과 Nagle 알고리즘의 동작은 RFC 1122에서 확인할 수 있다. 이 규정과 아래의 측정 기록은 구분해야 한다. 특정 환경에서의 지연 원인 확정에는 패킷 추적과 설정 전후 비교가 필요하다. [1](#source-1) [2](#source-2)
-
-`44ms`라는 숫자가 단서였다. TCP에서 40ms 안팎의 지연은 Nagle 알고리즘과 delayed ACK이 만났을 때 자주 보이는 패턴이다.
-
-- Nagle 알고리즘은 작은 TCP segment를 즉시 보내지 않고 ACK을 기다리며 병합하려고 한다.
-- delayed ACK은 수신 측이 ACK 전송을 잠시 늦춰서 패킷 수를 줄이려는 동작이다.
-- 두 메커니즘이 겹치면 송신 측은 ACK을 기다리고, 수신 측은 ACK을 늦추는 상태가 된다.
-- 그 결과 특정 segment가 delayed ACK 타이머 근처까지 밀릴 수 있다.
+Nagle 알고리즘은 확인 응답을 받지 못한 데이터가 있을 때 작은 전송을 보류할 수 있다. 수신 측이 ACK을 지연하면 다음 작은 전송이 더 기다리는 상황이 생길 수 있다. RFC 1122는 두 동작의 규정과 Nagle을 비활성화할 수 있어야 한다는 요구를 설명한다. [1](#source-1) [2](#source-2)
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: payload를 TCP segment로 분할 전송
-    Note over S: 마지막 자투리 segment 도착
-    Note over S: delayed ACK 대기
+    participant C as 송신 측
+    participant S as 수신 측
+    C->>S: 데이터 전송
+    Note over S: ACK 지연
+    Note over C: 미확인 데이터가 있어 다음 작은 전송을 보류할 수 있음
     S-->>C: ACK 전송
-    Note over C: Nagle에 의해 다음 write가 ACK까지 지연
+    C->>S: 대기하던 데이터 전송
 ```
 
-`1024B` 이하에서는 segment 수가 적어 이 패턴이 잘 드러나지 않았다. 하지만 `4096B`부터는 MSS 단위 분할이 늘어나고, 마지막 자투리 segment가 Nagle과 delayed ACK 조합에 걸릴 가능성이 커진다.
+이 그림은 두 동작이 영향을 줄 수 있는 개념적 순서다. 당시 패킷을 관찰해 복원한 타임라인은 아니다.
 
-즉, payload 크기별 latency가 아래처럼 갈라진 것은 자연스러운 신호였다.
+`44ms`라는 수치와 payload 경계는 조사할 단서였지만, 이 둘만으로 원인을 확정하기는 어렵다. 애플리케이션의 쓰기 단위, 실제 TCP segment 구성, ACK 시점을 함께 확인해야 한다. `4096B`부터 반드시 특정 segment 분할이나 지연이 발생한다고 일반화하지 않는다.
 
-```mermaid
-flowchart TD
-    A[payload 증가] --> B[TCP segment 수 증가]
-    B --> C[마지막 자투리 segment 발생 가능성 증가]
-    C --> D[Nagle + delayed ACK 충돌]
-    D --> E[p50 약 44ms 고정]
-```
+## 확인한 설정: config와 wrapper builder의 기본값이 모두 false였다
 
-## 직접 원인: `tcp_no_delay` 기본값이 꺼져 있었다
-
-가설을 확인하기 위해 TCP 설정 코드를 봤다.
+당시 코드에서 확인한 `tcp_no_delay` 기본값은 다음과 같았다.
 
 ```cpp
 // wirestead/config/tcp_client_config.hpp
@@ -149,13 +72,7 @@ bool tcp_no_delay = false;
 
 // wirestead/config/tcp_server_config.hpp
 bool tcp_no_delay = false;
-```
 
-config struct 기준으로 `tcp_no_delay` 기본값은 `false`였다. 즉, 기본적으로 Nagle 알고리즘이 켜져 있었다.
-
-여기서 끝이 아니었다. wirestead는 config struct 외에도 사용자가 실제로 많이 쓰는 wrapper builder API를 제공한다. 이 builder도 별도의 기본값을 가지고 있었다.
-
-```cpp
 // wirestead/wrapper/tcp_client/tcp_client.cc
 bool tcp_no_delay_ = false;
 
@@ -163,113 +80,40 @@ bool tcp_no_delay_ = false;
 std::atomic<bool> tcp_no_delay_{false};
 ```
 
-즉, 수정 지점은 두 군데였다.
+사용자 진입점은 config 직접 사용과 wrapper builder 사용 두 가지였다. config만 바꾸면 builder의 별도 기본값 때문에 사용 경로에 따라 설정이 달라질 수 있어, 두 경로를 함께 수정할 필요가 있었다.
 
-| 위치                                  | 기존값  | 문제                                         |
-| ------------------------------------- | ------- | -------------------------------------------- |
-| `TcpClientConfig` / `TcpServerConfig` | `false` | config 직접 사용 시 Nagle 활성               |
-| TCP wrapper builder                   | `false` | builder 사용 시 config 변경을 덮어쓸 수 있음 |
+이 설정은 Nagle이 활성화될 수 있다는 근거다. 측정한 지연의 원인까지 입증하는 자료는 아니다.
 
-config struct만 고쳤다면 실제 사용자가 쓰는 builder 경로에서는 여전히 `tcp_no_delay = false`가 적용될 수 있었다. 따라서 config와 wrapper builder 기본값을 모두 수정해야 했다.
+## 선택: 요청-응답 통신을 고려해 라이브러리 기본값을 바꿨다
 
-```mermaid
-flowchart TD
-    A[TcpClientConfig / TcpServerConfig] -->|tcp_no_delay false| C[Nagle 활성]
-    B[TCP wrapper builder] -->|tcp_no_delay false| C
-    C --> D[payload 4096B 이상에서 44ms 지연]
-```
+| 선택지                                    | 기대 효과                                           | 감수할 점                                        |
+| ----------------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
+| 벤치마크에서만 `.tcp_no_delay(true)` 사용 | 해당 실험에서 설정 차이를 비교할 수 있음            | 일반 사용 경로의 기본값은 유지됨                 |
+| 라이브러리 기본값을 `true`로 변경         | 별도 설정 없이 Nagle에 의한 전송 보류를 피하도록 함 | 작은 전송의 병합이 줄어 패킷 수가 늘어날 수 있음 |
 
-## 결정: 벤치마크가 아니라 라이브러리 기본값을 고쳤다
+당시에는 wirestead의 주 사용처를 요청-응답, 제어 메시지, IPC성 통신으로 보고 두 번째 방법을 선택했다. 사용자가 저지연 옵션을 매번 설정하는 부담을 줄이려는 판단이었다.
 
-선택지는 두 가지였다.
+이 선택이 모든 workload에서 유리하다는 뜻은 아니다. 처리량이나 패킷 수가 중요한 환경에서는 애플리케이션의 쓰기 방식과 함께 두 설정을 비교해야 한다. `tcp_no_delay = true` 자체가 일정한 응답 시간을 보장하지도 않는다.
 
-| 선택지                                    | 장점                        | 문제                                             |
-| ----------------------------------------- | --------------------------- | ------------------------------------------------ |
-| 벤치마크에서만 `.tcp_no_delay(true)` 설정 | 벤치마크 수치는 즉시 개선   | 실제 사용자는 같은 함정을 밟음                   |
-| 라이브러리 기본값을 `true`로 변경         | 기본 동작이 저지연에 맞춰짐 | 작은 메시지를 자주 보내는 경우 패킷 수 증가 가능 |
+## 변경: 두 진입점의 기본값과 관련 테스트를 맞췄다
 
-벤치마크만 고치는 건 문제를 숨기는 것에 가깝다. wirestead 사용자는 TCP, UDP, Serial, UDS를 같은 추상화로 사용할 것을 기대한다. 그런데 TCP만 기본값 때문에 40ms대 지연을 만들면 transport 간 동작 일관성이 깨진다.
+| 대상                                 | 변경 내용                                         |
+| ------------------------------------ | ------------------------------------------------- |
+| `TcpClientConfig`, `TcpServerConfig` | `tcp_no_delay` 기본값을 `false`에서 `true`로 변경 |
+| TCP client/server wrapper builder    | 내부 기본값을 `true`로 변경                       |
+| 기존 테스트                          | 기본값이 `false`라고 가정하던 기대값 수정         |
 
-따라서 벤치마크가 아니라 라이브러리 기본값을 고치기로 했다.
+핵심은 사용자에게 노출된 설정의 기본값을 모든 진입점에서 일치시키는 것이었다. 위 코드 경로와 변경 내용은 작성 당시의 기록이며, 현재 API를 사용할 때는 해당 버전의 문서를 함께 확인해야 한다.
 
-```mermaid
-flowchart TD
-    A{수정 위치} --> B[벤치마크만 수정]
-    A --> C[라이브러리 기본값 수정]
-    B --> D[벤치마크 수치만 개선]
-    B --> E[실사용자는 여전히 영향]
-    C --> F[기본 저지연 동작]
-    C --> G[UDS / Serial과 응답성 일관성 확보]
-```
+## 검증: 회귀 테스트 통과와 성능 확인은 별개다
 
-물론 `tcp_no_delay = true`에도 trade-off는 있다. 작은 메시지를 매우 자주 보내는 workload에서는 Nagle이 해주던 packet coalescing이 줄어들어 패킷 수가 늘어날 수 있다.
+당시 기록상 `./scripts/verify.sh`로 포맷, 빌드, 유닛 테스트와 통합 테스트를 실행했고 전체 665개 테스트가 통과했다. 이는 회귀 검사 결과이며, 지연이 얼마나 줄었는지를 보여주는 벤치마크 결과는 아니다.
 
-하지만 wirestead의 기본 사용처는 요청-응답, 제어 메시지, IPC성 통신에 가깝다. 이 경우 처리량보다 예측 가능한 latency가 더 중요하다. 대량 bulk 전송처럼 throughput이 중요한 사용자는 명시적으로 `.tcp_no_delay(false)`를 선택하면 된다.
+원인과 개선 폭을 확인하려면 다음 자료가 필요하다.
 
-기본값은 저지연 쪽에 두는 것이 더 안전하다고 판단했다.
+- 사용한 버전·커밋, OS·커널, 통신 경로와 실행 명령
+- 애플리케이션의 쓰기 크기와 횟수, 실제 segment와 ACK 시점
+- 같은 조건에서 `tcp_no_delay = false`와 `true`를 비교한 원시 로그
+- p50뿐 아니라 지연 분포와 패킷 수의 변화
 
-## 수정: config와 wrapper builder 기본값을 모두 변경
-
-수정은 단순하지만 적용 범위를 놓치면 안 됐다.
-
-```cpp
-struct TcpClientConfig {
-  ...
-  bool tcp_no_delay = true;
-  ...
-};
-```
-
-변경 대상은 다음과 같았다.
-
-| 대상                       | 변경                                       |
-| -------------------------- | ------------------------------------------ |
-| `TcpClientConfig`          | `tcp_no_delay = false` → `true`            |
-| `TcpServerConfig`          | `tcp_no_delay = false` → `true`            |
-| TCP client wrapper builder | 내부 기본값 `false` → `true`               |
-| TCP server wrapper builder | 내부 기본값 `false` → `true`               |
-| 기존 테스트                | default가 `false`라고 가정하던 테스트 수정 |
-
-```mermaid
-flowchart LR
-    A[tcp_no_delay 기본값 true] --> B[config 2곳]
-    A --> C[wrapper builder 2곳]
-    A --> D[기존 테스트 1건 수정]
-    B --> E[검증]
-    C --> E
-    D --> E
-```
-
-## 검증: 전체 테스트 665개 통과
-
-수정 후 `./scripts/verify.sh`로 포맷, 빌드, 유닛 테스트, 통합 테스트를 모두 실행했다.
-
-```mermaid
-flowchart TD
-    A[코드 수정] --> B[format]
-    B --> C[build]
-    C --> D[unit test]
-    D --> E[integration test]
-    E --> F[665개 테스트 통과]
-```
-
-당시 기록상 전체 665개 테스트가 통과했다. 이는 회귀 테스트 결과이며, 동일 조건에서 지연이 얼마나 줄었는지를 보여주는 벤치마크 결과는 아니다.
-
-재현 가능한 성능 검증을 위해서는 통신 경로, OS·커널, 실행 명령, 패킷 추적 자료와 함께 `tcp_no_delay` 설정 전후의 측정 결과를 보충해야 한다. 이 글에서는 확인하지 못한 수정 후 수치를 제시하지 않는다.
-
-이번 수정에서 중요한 부분은 단순히 테스트가 통과했다는 점이 아니다. config와 wrapper builder 양쪽 기본값을 모두 맞췄다는 점이다. 사용자 진입점이 여러 개인 라이브러리에서는 한쪽 default만 고치면 실제 동작이 바뀌지 않을 수 있다.
-
-## 정리: 이상한 숫자는 구조적인 신호였다
-
-이번 문제는 TCP 성능이 갑자기 나빠진 문제가 아니었다. TCP 기본 동작인 Nagle 알고리즘이 wirestead의 기본 사용 목적과 맞지 않았고, delayed ACK과 만나면서 특정 payload 크기부터 44ms 지연이 고정적으로 발생한 것이다.
-
-정리하면 다음과 같다.
-
-- TCP payload `4096B` 이상에서 p50 latency가 약 `44ms`로 증가했다.
-- 10000회 반복 중 10000회 재현되어 우연한 outlier가 아니었다.
-- `44ms`라는 값은 Nagle 알고리즘과 delayed ACK 조합을 의심하기에 충분한 단서였다.
-- 실제 코드에서 `tcp_no_delay` 기본값은 config와 wrapper builder 양쪽 모두 `false`였다.
-- 벤치마크만 수정하지 않고 라이브러리 기본값을 `true`로 바꿨다.
-- 수정 후 전체 665개 테스트를 통과했다.
-
-이번 이슈의 핵심은 벤치마크 숫자를 성능 결과로만 보지 않았다는 점이다. 특정 payload 크기부터 반복적으로 같은 latency가 나온다면, 그것은 단순한 수치가 아니라 구조적인 신호다. 벤치마크는 빠르다/느리다를 보여주는 도구이기도 하지만, 라이브러리의 기본값이 사용 목적과 맞는지 검증하는 도구이기도 하다.
+이 자료는 아직 보충되지 않았다. 현재 남길 수 있는 결론은 지연 패턴을 계기로 TCP 기본값을 재검토했고, config와 builder의 설정을 함께 변경했다는 것이다.

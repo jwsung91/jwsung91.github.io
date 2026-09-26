@@ -84,7 +84,11 @@ for (const file of files) {
   for (const message of validateBlogEntry(data, content, taxonomy)) {
     fail(currentFile, message);
   }
-  if (data.series && Number.isInteger(data.seriesOrder)) {
+  if (
+    data.draft !== true &&
+    data.series &&
+    Number.isInteger(data.seriesOrder)
+  ) {
     const key = `${data.series}:${data.seriesOrder}`;
     if (seriesOrders.has(key)) {
       fail(
@@ -94,6 +98,9 @@ for (const file of files) {
     }
     seriesOrders.set(key, currentFile);
   }
+
+  // Work-in-progress prose and code are checked when the post is published.
+  if (data.draft === true) continue;
 
   if (content.includes('{: .prompt-')) {
     fail(currentFile, 'Jekyll 스타일 prompt class 잔여물이 있습니다.');

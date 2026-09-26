@@ -4,6 +4,7 @@ import {
   normalizeTags,
   validateBlogEntry,
 } from './content-rules.js';
+import { writingTemplates } from './writing-templates.js';
 
 const { CMS, createClass, createElement: h } = window;
 const plain = (value) => value?.toJS?.() ?? value;
@@ -12,6 +13,69 @@ async function start() {
   const response = await fetch('/admin/taxonomy.json');
   if (!response.ok) throw new Error('글 분류 정보를 불러오지 못했습니다.');
   const taxonomy = await response.json();
+
+  CMS.registerFieldType(
+    'writing-guide',
+    createClass({
+      getInitialState() {
+        return { selected: writingTemplates[0].id, message: '' };
+      },
+      async copy() {
+        const template = writingTemplates.find(
+          ({ id }) => id === this.state.selected,
+        );
+        try {
+          await navigator.clipboard.writeText(template.body);
+          this.setState({
+            message: '복사했습니다. 본문의 원하는 위치에 붙여 넣으세요.',
+          });
+        } catch {
+          this.setState({ message: '아래 작성 틀을 선택해 직접 복사하세요.' });
+        }
+      },
+      render() {
+        const template = writingTemplates.find(
+          ({ id }) => id === this.state.selected,
+        );
+        return h(
+          'details',
+          { className: 'cms-writing-guide' },
+          h('summary', {}, '작성 틀 선택하기'),
+          h(
+            'p',
+            {},
+            '필요한 부분만 골라 사용하세요. 복사한 틀을 본문에 붙여 넣으면 기존 내용이 유지됩니다.',
+          ),
+          h(
+            'label',
+            {},
+            '글 종류',
+            h(
+              'select',
+              {
+                id: this.props.forID,
+                'aria-label': '글 종류',
+                value: this.state.selected,
+                onChange: (event) =>
+                  this.setState({ selected: event.target.value, message: '' }),
+              },
+              ...writingTemplates.map(({ id, label }) =>
+                h('option', { key: id, value: id }, label),
+              ),
+            ),
+          ),
+          h('textarea', {
+            'aria-label': '선택한 작성 틀',
+            value: template.body,
+            readOnly: true,
+            rows: 10,
+          }),
+          h('button', { type: 'button', onClick: this.copy }, '작성 틀 복사'),
+          h('p', { role: 'status' }, this.state.message),
+        );
+      },
+    }),
+  );
 
   CMS.registerFieldType(
     'sources',
@@ -144,6 +208,14 @@ async function start() {
           data.body,
           taxonomy,
         );
+        const publishErrors = data.draft
+          ? validateBlogEntry(
+              { ...data, tags: normalizeTags(data.tags) },
+              data.body,
+              taxonomy,
+              { publishing: true },
+            ).filter((message) => !errors.includes(message))
+          : [];
         return h(
           'article',
           { className: 'cms-blog-preview' },
@@ -173,8 +245,33 @@ async function start() {
                 ),
               )
             : null,
+          publishErrors.length
+            ? h(
+                'aside',
+                { 'aria-label': '공개 전 보완' },
+                h(
+                  'strong',
+                  {},
+                  '공개 전 보완 · 초안은 지금 저장할 수 있습니다.',
+                ),
+                h(
+                  'ul',
+                  {},
+                  ...publishErrors.map((message) =>
+                    h('li', { key: message }, message),
+                  ),
+                ),
+              )
+            : null,
           h('h1', {}, data.title),
           h('p', {}, data.description),
+          data.updateNote
+            ? h(
+                'p',
+                { className: 'cms-update-note' },
+                `내용 보완${data.updatedAt ? ` (${String(data.updatedAt).slice(0, 10)})` : ''}: ${data.updateNote}`,
+              )
+            : null,
           this.props.widgetFor('body'),
           (data.sources?.length ?? 0) > 0
             ? h(
@@ -212,6 +309,7 @@ async function start() {
     name: 'preSave',
     handler: ({ entry }) => {
       if (entry.get('collection') !== 'blog') return entry;
+      entry = entry.deleteIn(['data', 'writingGuide']);
       const data = plain(entry.get('data'));
       const tags = normalizeTags(data.tags);
       const errors = validateBlogEntry({ ...data, tags }, data.body, taxonomy);
