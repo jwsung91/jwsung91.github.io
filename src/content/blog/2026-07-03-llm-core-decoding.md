@@ -11,6 +11,18 @@ tags:
   - temperature
 description: 학습이 끝난 모델이 만든 확률 분포에서 실제 token을 고르는 단계를 greedy, sampling, temperature, top-k, top-p, penalty 기준으로 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'Generation — Transformers'
+    url: 'https://huggingface.co/docs/transformers/main_classes/text_generation'
+    publisher: 'Hugging Face 공식 문서'
+    note: 'temperature, top_k, top_p 등 생성 옵션의 의미를 확인할 수 있습니다. 실제 기본값과 지원 옵션은 모델 및 라이브러리 버전에 따라 달라집니다.'
+  - id: 2
+    title: 'The Curious Case of Neural Text Degeneration'
+    url: 'https://arxiv.org/abs/1904.09751'
+    publisher: 'Holtzman et al. · ICLR 2020'
+    note: '확률 분포에서 후보 집합을 동적으로 정하는 nucleus sampling을 제안한 논문입니다.'
 ---
 
 ## 도입: 확률 분포만으로는 문장이 생성되지 않는다
@@ -145,6 +157,8 @@ Sampling은 출력에 **다양성**을 부여한다. 똑같은 Prompt를 넣어�
 
 ## Temperature
 
+실제 라이브러리에서 temperature, top-k, top-p를 설정하는 방법은 Transformers의 생성 설정 문서와 연결해 읽으면 좋다. [1](#source-1)
+
 Temperature(온도)는 Softmax 함수에 개입하여 확률 분포의 '날카로움'을 조절하는 파라미터다.
 
 $$ \text{softmax}(\text{logits} / \text{temperature}) $$
@@ -229,6 +243,8 @@ Top-k는 문맥을 해치는 치명적인 오답을 차단하는 데 유용하�
 ---
 
 ## Top-p Sampling (Nucleus Sampling)
+
+Nucleus sampling의 제안 배경과 생성 결과 비교는 Holtzman 등의 논문에서 확인할 수 있다. [2](#source-2)
 
 **Top-p**는 등수(개수)가 아니라 '누적 확률'이 $p$에 도달할 때까지 후보를 남기는 방식이다.
 

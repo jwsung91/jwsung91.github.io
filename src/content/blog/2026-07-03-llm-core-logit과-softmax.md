@@ -11,6 +11,13 @@ tags:
   - probability
 description: Transformer 출력 벡터가 LM Head를 거쳐 Logit이 되고, Softmax로 Vocabulary 전체에 대한 토큰 확률 분포로 바뀌는 과정을 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'Softmax — PyTorch 2.9'
+    url: 'https://docs.pytorch.org/docs/2.9/generated/torch.nn.Softmax.html'
+    publisher: 'PyTorch 공식 문서 · 2.9'
+    note: 'Softmax의 수식, 적용 차원, 출력 합이 1이 되는 정규화 동작을 설명합니다.'
 ---
 
 ## 도입: LLM은 다음 token의 확률 분포를 만든다
@@ -222,6 +229,8 @@ Softmax 연산은 절대값이 아닌 이런 '상대적인 차이'를 기반으�
 ---
 
 ## Softmax란 무엇인가
+
+아래 정규화 수식과 차원별 적용 방식은 PyTorch Softmax 문서에서도 확인할 수 있다. [1](#source-1)
 
 Softmax(소프트맥스)는 Logit vector를 정규화하여 실제 확률 분포(Probability Distribution)로 변환하는 수학 함수다. Softmax를 거친 결과물은 다음의 필수 성질을 가진다.
 

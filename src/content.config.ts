@@ -35,6 +35,23 @@ const blog = defineCollection({
       title: z.string().min(1),
       date: z.coerce.date(),
       updatedAt: optionalDate,
+      sources: z
+        .array(
+          z.object({
+            id: z.number().int().positive(),
+            title: z.string().min(1),
+            url: z
+              .string()
+              .url()
+              .refine(
+                (value) => /^https?:\/\//.test(value),
+                'HTTP(S) URL을 입력하세요.',
+              ),
+            publisher: z.string().min(1),
+            note: z.string().min(1),
+          }),
+        )
+        .default([]),
       project: z.preprocess(emptyToUndefined, z.enum(projectIds).optional()),
       kind: z.enum(kindIds),
 
@@ -45,6 +62,16 @@ const blog = defineCollection({
       draft: z.boolean().default(false),
     })
     .superRefine((data, ctx) => {
+      if (
+        new Set(data.sources.map((source) => source.id)).size !==
+        data.sources.length
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['sources'],
+          message: '출처 번호는 중복될 수 없습니다.',
+        });
+      }
       if (data.series && data.seriesOrder === undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -63,14 +90,6 @@ const blog = defineCollection({
     }),
 });
 
-const now = defineCollection({
-  loader: glob({ pattern: 'now.md', base: './src/content' }),
-  schema: z.object({
-    title: z.string().default('Now'),
-    updatedAt: optionalDate,
-  }),
-});
-
 const about = defineCollection({
   loader: glob({ pattern: 'about.md', base: './src/content' }),
   schema: z.object({
@@ -78,4 +97,4 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { projects, blog, now, about };
+export const collections = { projects, blog, about };

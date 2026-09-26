@@ -35,6 +35,11 @@ export const sortBlogPosts = (posts: BlogPost[]) =>
 export const getPublishedBlogPosts = async () =>
   sortBlogPosts(await getCollection('blog', ({ data }) => !data.draft));
 
+export const getSeriesPath = (series: SeriesMeta) =>
+  series.project
+    ? `/projects/${series.project}/#series`
+    : `/blog/series/${series.id}/`;
+
 export const sortBlogSeriesPosts = (posts: BlogPost[]) =>
   [...posts].sort((a, b) => {
     const orderA = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
@@ -136,7 +141,8 @@ export const getBlogSeriesNav = (
 ) => {
   const series = post.data.series;
 
-  if (!series) {
+  const meta = series ? getSeriesMeta(series) : undefined;
+  if (!series || !meta) {
     return null;
   }
 
@@ -157,7 +163,8 @@ export const getBlogSeriesNav = (
   }
 
   return {
-    title: getSeriesMeta(series)?.title ?? formatSeriesTitle(series),
+    title: meta.title,
+    href: getSeriesPath(meta),
     current: currentIndex + 1,
     total: seriesPosts.length,
     previousPost: seriesPosts[currentIndex - 1] ?? null,

@@ -20,6 +20,10 @@ config:
   # Prettier의 테이블 포맷팅과 충돌하는 table-column-style 비활성화
   MD060: false
 
+  # 출처 앵커는 Astro가 생성하며 content:check에서 존재 여부를 검증
+  MD051:
+    ignored_pattern: '^source-[1-9][0-9]*$'
+
 globs:
   - 'src/content/**/*.md'
   - 'README.md'

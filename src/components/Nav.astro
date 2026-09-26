@@ -6,7 +6,6 @@ const pathname =
 
 const items = [
   { label: 'About', href: '/about', key: 'about' },
-  { label: 'Now', href: '/now', key: 'now' },
   { label: 'Projects', href: '/projects', key: 'projects' },
   { label: 'Blog', href: '/blog/', key: 'blog' },
   {
@@ -24,10 +23,6 @@ const isRouteActive = (key: string) => {
 
   if (key === 'about') {
     return pathname === '/about';
-  }
-
-  if (key === 'now') {
-    return pathname === '/now';
   }
 
   if (key === 'projects') {
@@ -133,44 +128,44 @@ const isRouteActive = (key: string) => {
       </button>
     </div>
   </div>
-
-  <div
-    id="mobile-nav"
-    class="fixed inset-0 top-14 z-40 hidden bg-stone-50/95 dark:bg-zinc-950/95 backdrop-blur-md md:hidden"
-    data-nav-overlay
-  >
-    <div
-      class="mx-auto border-b border-stone-200 bg-stone-50 px-5 py-6 dark:border-stone-800 dark:bg-zinc-950 sm:px-6 md:px-8 lg:px-10"
-    >
-      <nav
-        class="mx-auto flex w-full max-w-[1040px] flex-col gap-4 text-base font-mono"
-        aria-label="Mobile Primary"
-      >
-        {
-          items.map((item) => {
-            const active = isRouteActive(item.key);
-
-            return (
-              <a
-                href={item.href}
-                data-mobile-nav-item={item.key}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener noreferrer' : undefined}
-                class:list={[
-                  'border-b border-stone-200 dark:border-stone-800 pb-4 text-stone-600 dark:text-stone-400 transition-colors duration-200 hover:text-stone-900 dark:hover:text-stone-100',
-                  active && 'text-stone-900 dark:text-stone-100',
-                ]}
-                aria-current={active ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            );
-          })
-        }
-      </nav>
-    </div>
-  </div>
 </header>
+
+<div
+  id="mobile-nav"
+  class="fixed inset-0 top-14 z-40 hidden bg-stone-50/95 dark:bg-zinc-950/95 backdrop-blur-md md:hidden"
+  data-nav-overlay
+>
+  <div
+    class="mx-auto border-b border-stone-200 bg-stone-50 px-5 py-6 dark:border-stone-800 dark:bg-zinc-950 sm:px-6 md:px-8 lg:px-10"
+  >
+    <nav
+      class="mx-auto flex w-full max-w-[1040px] flex-col gap-4 text-base font-mono"
+      aria-label="Mobile Primary"
+    >
+      {
+        items.map((item) => {
+          const active = isRouteActive(item.key);
+
+          return (
+            <a
+              href={item.href}
+              data-mobile-nav-item={item.key}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              class:list={[
+                'border-b border-stone-200 dark:border-stone-800 pb-4 text-stone-600 dark:text-stone-400 transition-colors duration-200 hover:text-stone-900 dark:hover:text-stone-100',
+                active && 'text-stone-900 dark:text-stone-100',
+              ]}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+</div>
 
 <script>
   const setupNav = () => {

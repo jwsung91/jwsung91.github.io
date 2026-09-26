@@ -12,6 +12,18 @@ tags:
   - alignment
 description: 사전 학습을 마친 Base Model이 Instruction Tuning, Preference Tuning, Safety Alignment를 거쳐 대화형 Chat Model이 되는 과정을 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'Training language models to follow instructions with human feedback'
+    url: 'https://arxiv.org/abs/2203.02155'
+    publisher: 'Ouyang et al. · 2022'
+    note: '시범 응답을 이용한 SFT와 응답 선호 순위를 활용한 RLHF의 구체적인 사례입니다.'
+  - id: 2
+    title: 'Direct Preference Optimization: Your Language Model is Secretly a Reward Model'
+    url: 'https://arxiv.org/abs/2305.18290'
+    publisher: 'Rafailov et al. · 2023'
+    note: '선호 데이터로 언어 모델을 조정하는 DPO의 목적과 RLHF 접근과의 관계를 설명합니다.'
 ---
 
 ## 도입: Base Model은 곧바로 Chat Model이 아니다
@@ -193,6 +205,8 @@ Instruction tuning은 일반적인 next token prediction과 같은 학습 방식
 
 ## Supervised Fine-tuning
 
+시범 응답으로 supervised fine-tuning한 뒤 사람의 선호 순위를 활용하는 구체적인 학습 사례는 InstructGPT 논문에서 확인할 수 있다. [1](#source-1)
+
 Instruction tuning은 보통 **Supervised Fine-tuning**, 줄여서 SFT로 수행된다.
 
 SFT에서는 사람이 작성했거나 검수한 좋은 응답을 정답으로 두고 모델을 학습시킨다.
@@ -343,6 +357,8 @@ RLHF는 chat model의 응답 품질과 assistant-like behavior를 만드는 데 
 ---
 
 ## DPO
+
+DPO 원 논문은 선호 학습 문제를 분류 손실로 다루는 접근을 제시한다. 아래는 그 방법을 개념적으로 요약한 설명이다. [2](#source-2)
 
 DPO는 Direct Preference Optimization의 약자다.
 Preference data를 사용하지만, 별도의 reward model과 강화학습 과정을 단순화한 방식으로 볼 수 있다.

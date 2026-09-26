@@ -11,6 +11,13 @@ tags:
   - attention
 description: Transformer가 sequence 데이터를 처리하는 방식과 Self-Attention이 Q, K, V 연산으로 토큰 간 관계를 계산하는 구조를 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'Attention Is All You Need'
+    url: 'https://arxiv.org/abs/1706.03762'
+    publisher: 'Vaswani et al. · 2017'
+    note: 'Transformer의 encoder-decoder 구조와 attention을 소개한 원 논문입니다. 모든 최신 모델의 구현이 같다는 뜻은 아닙니다.'
 ---
 
 ## 도입: 순차 처리에서 관계 계산으로
@@ -40,6 +47,8 @@ Transformer는 이 문제를 순차적인 기억 전달이 아니라, **토큰 �
 ---
 
 ## Transformer 전체 흐름
+
+이 글의 출발점은 recurrence 없이 attention을 중심으로 구성한 Transformer 원 논문이다. 아래 설명은 그 구조를 학습 목적으로 풀어 쓴 것이다. [1](#source-1)
 
 Transformer는 하나의 거대한 단일 연산이라기보다, 같은 형태의 **Transformer Block**을 여러 층 쌓아 올린 구조다.
 

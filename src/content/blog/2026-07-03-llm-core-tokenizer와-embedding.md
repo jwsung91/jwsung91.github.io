@@ -11,6 +11,18 @@ tags:
   - token
 description: Tokenizer의 토큰 분할과 Token ID 매핑, Embedding Layer의 역할, 위치 정보를 넣는 방식까지 LLM의 입력 변환 과정을 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'Neural Machine Translation of Rare Words with Subword Units'
+    url: 'https://arxiv.org/abs/1508.07909'
+    publisher: 'Sennrich et al. · ACL 2016'
+    note: '희귀 단어를 subword로 표현하고 BPE를 번역에 적용한 연구입니다.'
+  - id: 2
+    title: 'Embedding — PyTorch 2.9'
+    url: 'https://docs.pytorch.org/docs/2.9/generated/torch.nn.Embedding.html'
+    publisher: 'PyTorch 공식 문서 · 2.9'
+    note: '정수 인덱스로 embedding table의 벡터를 조회하는 계층과 입력·출력 예제를 확인할 수 있습니다.'
 ---
 
 ## 도입: LLM은 글자를 그대로 계산하지 않는다
@@ -152,6 +164,8 @@ flowchart TD
 
 ## BPE: 자주 등장하는 조합을 token으로 만들기
 
+희귀 단어를 subword 단위로 다루는 배경과 BPE 적용 사례는 Sennrich 등의 논문에서 확인할 수 있다. [1](#source-1)
+
 최신 LLM Tokenizer에서 가장 자주 사용되는 서브워드 분할 알고리즘 중 하나가 BPE(Byte Pair Encoding)다.
 
 BPE의 기본 아이디어는 "자주 등장하는 문자나 서브워드 조합을 묶어 하나의 새로운 token으로 병합하는 것"이다. 처음에는 가장 작은 단위(알파벳이나 바이트)에서 시작한다.
@@ -196,6 +210,8 @@ Tokenizer가 뱉어낸 Token ID는 단순한 정수 번호다.
 ---
 
 ## Embedding이란 무엇인가
+
+정수 인덱스를 벡터로 조회하는 동작의 구체적인 API 예제는 PyTorch의 Embedding 문서를 참고할 수 있다. [2](#source-2)
 
 Embedding(임베딩)은 단순한 정수인 Token ID를 일정한 길이를 가진 고차원의 실수 벡터(Dense Vector)로 변환하는 과정이다.
 

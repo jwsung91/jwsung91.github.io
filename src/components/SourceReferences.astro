@@ -1,0 +1,165 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  sources: CollectionEntry<'blog'>['data']['sources'];
+}
+const { sources } = Astro.props;
+---
+
+{
+  sources.length > 0 && (
+    <section
+      id="sources"
+      class="mt-12 border-t border-stone-200 pt-8 dark:border-stone-800"
+      aria-labelledby="sources-heading"
+    >
+      <h2
+        id="sources-heading"
+        class="mb-3 text-xl font-semibold text-stone-900 dark:text-stone-100"
+      >
+        출처와 더 읽기
+      </h2>
+      <p class="mb-6 text-sm text-stone-600 dark:text-stone-400">
+        본문의 출처 번호로 연결한 원문입니다. 각 자료가 뒷받침하는 범위를 함께
+        적었습니다.
+      </p>
+      <ol class="space-y-5">
+        {sources.map((source) => (
+          <li
+            id={`source-${source.id}`}
+            value={source.id}
+            data-source-entry
+            class="rounded-lg border border-stone-200 p-4 dark:border-stone-800"
+          >
+            <a
+              href={source.url}
+              data-source-link
+              class="break-words font-semibold text-azure-600 hover:underline dark:text-azure-400"
+            >
+              <span aria-hidden="true">[{source.id}] </span>
+              <span data-source-title>{source.title}</span> ↗
+            </a>
+            <p data-source-publisher class="mt-2 text-sm text-stone-500">
+              {source.publisher}
+            </p>
+            <p
+              data-source-note
+              class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
+            >
+              {source.note}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<script>
+  const entries = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-source-entry]'),
+  );
+  if (entries.length) {
+    const tooltip = document.createElement('div');
+    tooltip.id = 'source-preview';
+    tooltip.className = 'source-preview';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.hidden = true;
+    document.body.append(tooltip);
+    let activeLink: HTMLAnchorElement | null = null;
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
+    const cancelClose = () => window.clearTimeout(closeTimer);
+    const hide = () => {
+      cancelClose();
+      activeLink?.removeAttribute('aria-describedby');
+      activeLink = null;
+      tooltip.hidden = true;
+    };
+    const positionPreview = () => {
+      if (!activeLink || tooltip.hidden) return;
+      const rect = activeLink.getBoundingClientRect();
+      if (rect.bottom < 56 || rect.top > window.innerHeight) {
+        hide();
+        return;
+      }
+      const box = tooltip.getBoundingClientRect();
+      tooltip.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - box.width - 12))}px`;
+      const top =
+        rect.bottom + 6 + box.height <= window.innerHeight - 12
+          ? rect.bottom + 6
+          : rect.top - box.height - 6;
+      tooltip.style.top = `${Math.max(12, top)}px`;
+    };
+    const closeSoon = () => {
+      cancelClose();
+      closeTimer = window.setTimeout(() => {
+        if (activeLink?.matches(':hover, :focus') || tooltip.matches(':hover'))
+          return;
+        hide();
+      }, 150);
+    };
+    entries.forEach((entry) => {
+      const sourceLink =
+        entry.querySelector<HTMLAnchorElement>('[data-source-link]')!;
+      const title = entry.querySelector('[data-source-title]')!.textContent!;
+      const publisher = entry.querySelector(
+        '[data-source-publisher]',
+      )!.textContent!;
+      const note = entry.querySelector('[data-source-note]')!.textContent!;
+      document
+        .querySelectorAll<HTMLAnchorElement>(
+          `.blog-post-content a[href="#${entry.id}"]`,
+        )
+        .forEach((link) => {
+          link.href = sourceLink.href;
+          link.classList.add('source-citation');
+          link.setAttribute(
+            'aria-label',
+            `출처 ${link.textContent}: ${title} — 원문 보기`,
+          );
+          const show = () => {
+            hide();
+            activeLink = link;
+            const heading = document.createElement('strong');
+            heading.textContent = title;
+            const byline = document.createElement('p');
+            byline.textContent = publisher;
+            const description = document.createElement('p');
+            description.textContent = note;
+            tooltip.replaceChildren(heading, byline, description);
+            tooltip.hidden = false;
+            link.setAttribute('aria-describedby', tooltip.id);
+            positionPreview();
+          };
+          link.addEventListener('pointerenter', (event) => {
+            if (event.pointerType !== 'touch') show();
+          });
+          link.addEventListener('focus', show);
+          link.addEventListener('pointerleave', closeSoon);
+          link.addEventListener('blur', closeSoon);
+          link.addEventListener('click', hide);
+        });
+    });
+    tooltip.addEventListener('pointerenter', cancelClose);
+    tooltip.addEventListener('pointerleave', closeSoon);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') hide();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (
+        event.target instanceof Node &&
+        !tooltip.contains(event.target) &&
+        !activeLink?.contains(event.target)
+      )
+        hide();
+    });
+    window.addEventListener('resize', positionPreview);
+    document.addEventListener(
+      'scroll',
+      (event) => {
+        if (event.target !== tooltip) positionPreview();
+      },
+      true,
+    );
+  }
+</script>

@@ -88,7 +88,7 @@ const legacyRedirects = {
 export default defineConfig({
   site: 'https://jwsung91.github.io',
   integrations: [sitemap()],
-  redirects: legacyRedirects,
+  redirects: { ...legacyRedirects, '/now': '/' },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkMermaid],

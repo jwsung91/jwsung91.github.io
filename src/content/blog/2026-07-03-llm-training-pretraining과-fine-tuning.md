@@ -11,6 +11,18 @@ tags:
   - loss
 description: LLM이 대규모 텍스트로 언어 패턴을 학습하는 pretraining과, 특정 작업에 맞게 조정하는 fine-tuning의 차이를 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'
+    url: 'https://arxiv.org/abs/1810.04805'
+    publisher: 'Devlin et al. · 2018'
+    note: '양방향 문맥을 사용하는 사전 학습과 downstream fine-tuning의 대표 사례입니다.'
+  - id: 2
+    title: 'LoRA: Low-Rank Adaptation of Large Language Models'
+    url: 'https://arxiv.org/abs/2106.09685'
+    publisher: 'Hu et al. · 2021'
+    note: '사전 학습 가중치를 고정하고 low-rank 행렬을 학습하는 PEFT 방법입니다.'
 ---
 
 ## 도입: LLM은 어떻게 다음 token을 잘 예측하게 되는가
@@ -247,6 +259,8 @@ flowchart TD
 
 ## Pretraining이란 무엇인가
 
+사전 학습 후 특정 작업에 맞게 fine-tuning하는 흐름의 구체적인 사례로 BERT 논문을 함께 읽을 수 있다. 다만 BERT의 학습 목표는 이 글에서 중심으로 다루는 next-token prediction과 다르다. [1](#source-1)
+
 Pretraining은 대규모 텍스트 데이터로 모델을 처음 학습시키는 단계다.
 
 이 단계에서 모델은 특정 작업 하나만 배우는 것이 아니라, 넓은 범위의 언어 패턴을 학습한다.
@@ -464,6 +478,8 @@ Fine-tuning 과정에서 특정 작업에 지나치게 맞춰지면, 모델이 �
 ---
 
 ## Full Fine-tuning과 PEFT
+
+PEFT의 대표 방법인 LoRA는 사전 학습 가중치를 고정한 채 low-rank 행렬을 학습한다. 전체 가중치를 업데이트하는 방식과의 차이는 원 논문을 참고한다. [2](#source-2)
 
 Fine-tuning은 모델 전체 parameter를 업데이트할 수도 있고, 일부 작은 parameter만 학습할 수도 있다.
 

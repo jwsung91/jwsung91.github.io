@@ -12,18 +12,17 @@
 
 ## 라우팅
 
-| 경로                    | 설명                                                     |
-| ----------------------- | -------------------------------------------------------- |
-| `/`                     | 홈 — Hero, Now 프리뷰, Projects, Recent Writing          |
-| `/now`                  | 현재 작업 및 관심사                                      |
-| `/blog`                 | 포스트 목록 (Series / Study Notes / Site Notes / Latest) |
-| `/blog/[slug]`          | 포스트 상세                                              |
-| `/blog/tags/[tag]`      | 태그별 포스트 목록                                       |
-| `/blog/series/[series]` | 시리즈 허브 (project 없이 존재하는 시리즈 전용)          |
-| `/projects`             | 프로젝트 문서 허브                                       |
-| `/projects/[slug]`      | 프로젝트 상세 (해당 프로젝트의 Series + Related Writing) |
-| `/about`                | 소개 및 경력                                             |
-| `/rss.xml`              | RSS 피드                                                 |
+| 경로                    | 설명                                                   |
+| ----------------------- | ------------------------------------------------------ |
+| `/`                     | 홈 — 소개, Projects, Recent Writing                    |
+| `/blog`                 | 포스트 목록 (문제 해결 / 시리즈 / 전체 글·주제 필터)   |
+| `/blog/[slug]`          | 포스트 상세                                            |
+| `/blog/tags/[tag]`      | 태그별 포스트 목록                                     |
+| `/blog/series/[series]` | 시리즈 허브 (project 없이 존재하는 시리즈 전용)        |
+| `/projects`             | 프로젝트 문서 허브                                     |
+| `/projects/[slug]`      | 프로젝트 상세 (개별 문제 해결 기록 + 중복 없는 Series) |
+| `/about`                | 소개 및 경력                                           |
+| `/rss.xml`              | RSS 피드                                               |
 
 ## 콘텐츠 구조
 
@@ -31,7 +30,6 @@
 src/content/
 ├── blog/         # 개발 포스트 (Markdown)
 ├── projects/     # 프로젝트 카드 (Markdown)
-├── now.md        # 현재 상태
 └── about.md      # 소개
 ```
 
@@ -60,9 +58,9 @@ draft: false
 
 ### 시리즈(Series) 노출 방식
 
-`series`가 있는 글은 `project` 유무와 무관하게 `/blog` 인덱스의 "Series" 섹션에 카드로 묶여서 노출된다.
+`series`가 있는 글은 `project` 유무와 무관하게 `/blog` 인덱스의 "시리즈로 읽기" 섹션에 카드로 묶여서 노출된다.
 
-- `series`에 연결된 `project`가 있으면(`wirestead-design` → `wirestead` 등) 카드는 해당 프로젝트 허브(`/projects/[slug]`)로 링크되고, 그 페이지의 "Series" 섹션에서 순서대로 볼 수 있다.
+- `series`에 연결된 `project`가 있으면(`wirestead-design` → `wirestead` 등) 카드는 해당 프로젝트 허브(`/projects/[slug]/#series`)로 링크되고, 그 페이지의 설계·구축 기록 섹션에서 순서대로 볼 수 있다.
 - `project`가 없는 시리즈(예: `llm-core`, `llm-training`)는 전용 허브 페이지 `/blog/series/[series]`로 링크된다.
 
 새 시리즈를 추가하려면 `src/data/taxonomy.json`의 `series` 배열에 항목을 추가하고 `config.yml`의 Series select 옵션도 함께 갱신한다 (다르면 `content:check`가 실패한다).
@@ -87,7 +85,8 @@ OS 설정(`prefers-color-scheme`)을 기본으로 따르고, 토글 버튼으로
 
 ## Writing
 
-- [CMS Writing Guide](docs/cms-writing-guide.md)
+- [CMS Writing Guide](docs/cms-writing-guide.md) — 출처 번호·미리보기, 측정 근거 작성 방법
+- 글 상세에는 자동 목차, 상단 시리즈 안내, 최종 수정일과 출처 목록이 표시됩니다.
 
 ## Site Policy
 

@@ -23,15 +23,25 @@ export async function getStaticPaths() {
       relatedPosts.filter((post) => post.data.series),
     );
 
+    const standalonePosts = relatedPosts.filter((post) => !post.data.series);
+
     return {
       params: { slug },
-      props: { project, relatedPosts, seriesPosts },
+      props: { project, relatedPosts, seriesPosts, standalonePosts },
     };
   });
 }
 
-const { project, relatedPosts, seriesPosts } = Astro.props;
-const latestPost = relatedPosts[0];
+const { project, relatedPosts, seriesPosts, standalonePosts } = Astro.props;
+const latestUpdate = relatedPosts.length
+  ? new Date(
+      Math.max(
+        ...relatedPosts.map((post) =>
+          (post.data.updatedAt ?? post.data.date).getTime(),
+        ),
+      ),
+    )
+  : null;
 ---
 
 <BaseLayout
@@ -79,19 +89,36 @@ const latestPost = relatedPosts[0];
         }
       </div>
       {
-        latestPost && (
+        latestUpdate && (
           <p class="mt-4 text-sm text-stone-500 dark:text-stone-600">
-            최신 업데이트: {formatDate(latestPost.data.date)}
+            관련 글 최종 업데이트: {formatDate(latestUpdate)}
           </p>
         )
       }
     </section>
 
     {
-      seriesPosts.length > 0 && (
-        <section class="mb-16">
+      standalonePosts.length > 0 && (
+        <section class="mb-16" id="related-writing">
           <h2 class="mb-6 font-mono text-xs uppercase tracking-wider text-stone-500">
-            Series
+            문제 해결과 개발 기록
+          </h2>
+          <ul class="space-y-4">
+            {standalonePosts.map((post) => (
+              <li class="border-b border-stone-200 py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-stone-800">
+                <PostListItem post={post} variant="row" headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      seriesPosts.length > 0 && (
+        <section id="series" class="mb-16">
+          <h2 class="mb-6 font-mono text-xs uppercase tracking-wider text-stone-500">
+            순서대로 읽는 설계·구축 기록
           </h2>
           <ul class="space-y-3">
             {seriesPosts.map((post) => (
@@ -120,29 +147,6 @@ const latestPost = relatedPosts[0];
         </section>
       )
     }
-
-    <section>
-      <h2
-        class="mb-6 font-mono text-xs uppercase tracking-wider text-stone-500"
-      >
-        Related Writing
-      </h2>
-      {
-        relatedPosts.length > 0 ? (
-          <ul class="space-y-4">
-            {relatedPosts.map((post) => (
-              <li class="border-b border-stone-200 py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-stone-800">
-                <PostListItem post={post} variant="row" headingLevel="h3" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            관련 글이 아직 없습니다.
-          </p>
-        )
-      }
-    </section>
 
     <footer class="mt-12">
       <a

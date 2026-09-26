@@ -190,6 +190,56 @@ for (const file of files) {
     fail(currentFile, 'seriesOrder는 series가 있을 때만 사용할 수 있습니다.');
   }
 
+  const sources = data.sources ?? [];
+  const sourceIds = new Set();
+  if (!Array.isArray(sources)) {
+    fail(currentFile, 'sources는 배열이어야 합니다.');
+  } else {
+    for (const source of sources) {
+      if (!source || !Number.isInteger(source.id) || source.id < 1) {
+        fail(currentFile, '출처 id는 양의 정수여야 합니다.');
+        continue;
+      }
+      if (sourceIds.has(source.id))
+        fail(currentFile, `출처 번호가 중복됩니다: ${source.id}`);
+      sourceIds.add(source.id);
+      for (const key of ['title', 'publisher', 'note']) {
+        if (typeof source[key] !== 'string' || !source[key].trim())
+          fail(currentFile, `출처 ${source.id}의 ${key}가 비어 있습니다.`);
+      }
+      try {
+        const url = new URL(source.url);
+        if (!['https:', 'http:'].includes(url.protocol))
+          throw new Error('unsupported protocol');
+      } catch {
+        fail(currentFile, `출처 ${source.id}의 URL은 HTTP(S) 주소여야 합니다.`);
+      }
+    }
+  }
+  // Code examples are not citations. Both backtick and tilde fences are supported.
+  let fence = null;
+  const prose = content
+    .split('\n')
+    .filter((line) => {
+      const match = line.match(/^ {0,3}(`{3,}|~{3,})/);
+      if (match) {
+        if (!fence) fence = match[1];
+        else if (match[1][0] === fence[0] && match[1].length >= fence.length)
+          fence = null;
+        return false;
+      }
+      return !fence;
+    })
+    .join('\n')
+    .replace(/`+[^`]*`+/g, '');
+  for (const citation of prose.matchAll(/\]\(#source-(\d+)\)/g)) {
+    if (!sourceIds.has(Number(citation[1])))
+      fail(
+        currentFile,
+        `본문의 출처 ${citation[1]}에 해당하는 sources 항목이 없습니다.`,
+      );
+  }
+
   if (content.includes('{: .prompt-')) {
     fail(currentFile, 'Jekyll 스타일 prompt class 잔여물이 있습니다.');
   }

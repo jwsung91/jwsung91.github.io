@@ -135,6 +135,25 @@ collections:
         required: false
         hint: "같은 시리즈 안에서 읽을 순서입니다."
 
+      - label: "Sources"
+        name: "sources"
+        widget: "list"
+        required: false
+        summary: "[{{fields.id}}] {{fields.title}}"
+        hint: "본문에서 [1](#source-1) 형식으로 연결합니다."
+        fields:
+          - {
+              label: "Number",
+              name: "id",
+              widget: "number",
+              value_type: "int",
+              min: 1,
+            }
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "URL", name: "url", widget: "string" }
+          - { label: "Publisher / Author", name: "publisher", widget: "string" }
+          - { label: "Supported scope", name: "note", widget: "text" }
+
       - label: "Draft"
         name: "draft"
         widget: "boolean"
@@ -148,23 +167,6 @@ collections:
         editor_components:
           - "code-block"
           - "image"
-
-  - name: "now"
-    label: "Now"
-    files:
-      - label: "Now Page"
-        name: "now"
-        file: "src/content/now.md"
-        fields:
-          - { label: "Title", name: "title", widget: "hidden", default: "Now" }
-          - label: "Updated At"
-            name: "updatedAt"
-            widget: "datetime"
-            format: "YYYY-MM-DD"
-            date_format: "YYYY-MM-DD"
-            time_format: false
-            required: false
-          - { label: "Body", name: "body", widget: "markdown" }
 
   - name: "about"
     label: "About"

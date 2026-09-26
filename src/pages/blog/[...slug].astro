@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import PostMetaBadges from '../../components/PostMetaBadges.astro';
 import RelatedProject from '../../components/RelatedProject.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
+import SourceReferences from '../../components/SourceReferences.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDate,
@@ -21,7 +22,8 @@ export async function getStaticPaths() {
 }
 
 const { post, seriesNav } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((heading) => heading.depth === 2);
 const pageTitle = `${post.data.title} — jwsung91`;
 const pageDescription = post.data.description;
 const blogPostingStructuredData = {
@@ -67,6 +69,13 @@ const blogPostingStructuredData = {
           >
             {formatDate(post.data.date)}
           </span>
+          {
+            post.data.updatedAt && (
+              <span class="text-xs text-stone-500">
+                수정: {formatDate(post.data.updatedAt)}
+              </span>
+            )
+          }
           <PostMetaBadges project={post.data.project} kind={post.data.kind} />
         </div>
         <h1
@@ -82,6 +91,79 @@ const blogPostingStructuredData = {
           )
         }
       </header>
+
+      {
+        seriesNav && (
+          <nav class="reading-guide mb-6" aria-label="시리즈에서 현재 위치">
+            <p class="text-sm text-stone-600 dark:text-stone-400">
+              {seriesNav.title} · {seriesNav.current} / {seriesNav.total}
+            </p>
+            <a
+              href={seriesNav.href}
+              class="mt-2 inline-block text-sm text-azure-600 hover:underline dark:text-azure-400"
+            >
+              전체 순서와 시리즈 소개 →
+            </a>
+          </nav>
+        )
+      }
+
+      {
+        post.data.project === 'wirestead' && post.data.kind === 'design' && (
+          <aside class="reading-guide mb-6 text-sm leading-relaxed">
+            이 글은 작성 당시의 설계 의도를 설명하는 기록입니다. 최신 API와 사용
+            예제는{' '}
+            <a
+              href="https://jwsung91.github.io/wirestead/"
+              class="text-azure-600 hover:underline dark:text-azure-400"
+            >
+              라이브러리 문서
+            </a>
+            와{' '}
+            <a
+              href="https://github.com/jwsung91/wirestead"
+              class="text-azure-600 hover:underline dark:text-azure-400"
+            >
+              현재 소스 코드
+            </a>
+            에서 확인할 수 있습니다.
+          </aside>
+        )
+      }
+
+      {
+        tocHeadings.length > 2 && (
+          <details class="reading-guide mb-8">
+            <summary class="cursor-pointer font-semibold text-stone-900 dark:text-stone-100">
+              이 글의 목차
+            </summary>
+            <nav aria-label="본문 목차" class="mt-4">
+              <ul class="grid gap-2 text-sm leading-relaxed">
+                {tocHeadings.map((heading) => (
+                  <li>
+                    <a
+                      class="text-stone-600 hover:underline dark:text-stone-400"
+                      href={`#${heading.slug}`}
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+                {post.data.sources.length > 0 && (
+                  <li>
+                    <a
+                      href="#sources"
+                      class="text-azure-600 hover:underline dark:text-azure-400"
+                    >
+                      출처와 더 읽기
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          </details>
+        )
+      }
 
       <div class="mb-6 flex items-center justify-end">
         <div class="reader-controls" aria-label="글자 크기">
@@ -115,10 +197,13 @@ const blogPostingStructuredData = {
         <Content />
       </div>
 
+      <SourceReferences sources={post.data.sources} />
+
       {
         seriesNav && (
           <SeriesNav
             title={seriesNav.title}
+            href={seriesNav.href}
             current={seriesNav.current}
             total={seriesNav.total}
             previousPost={seriesNav.previousPost}
@@ -145,9 +230,9 @@ const blogPostingStructuredData = {
           )
         }
         <a
-          href="/blog/"
+          href="/blog/#all-posts"
           class="font-mono text-sm text-azure-600 dark:text-azure-400 hover:underline"
-          >← back to all posts</a
+          >← 전체 글 보기</a
         >
       </footer>
     </article>

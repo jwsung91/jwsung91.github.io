@@ -6,6 +6,15 @@
 }
 
 @layer base {
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  select:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
   a {
     @apply transition-colors duration-200;
   }
@@ -24,23 +33,6 @@
   .blog-post-content.prose {
     font-size: var(--reader-font-size);
     line-height: var(--reader-line-height);
-  }
-
-  .now-content :where(ul):not(:where([class~='not-prose'] *)) {
-    @apply list-none space-y-2 pl-0;
-  }
-
-  .now-content :where(li):not(:where([class~='not-prose'] *)) {
-    @apply relative pl-5;
-  }
-
-  .now-content :where(li):not(:where([class~='not-prose'] *))::before {
-    content: '–';
-    @apply absolute left-0 font-mono text-azure-500;
-  }
-
-  .now-content :where(ul ul) {
-    @apply mt-2 space-y-2 pl-5;
   }
 }
 
@@ -259,4 +251,36 @@
     content: '';
     @apply h-3.5 w-1 rounded-sm bg-azure-500;
   }
+}
+
+@layer components {
+  .reading-guide {
+    @apply rounded-lg border border-stone-200 bg-stone-100/50 p-5 dark:border-stone-800 dark:bg-stone-900/50;
+  }
+
+  .blog-post-content a[href^='#source-'],
+  .source-citation {
+    @apply inline-block min-w-6 rounded px-1 text-center font-sans text-sm font-semibold;
+  }
+
+  .source-preview {
+    @apply fixed z-[60] rounded-lg border border-stone-300 bg-stone-50 p-4 font-sans text-sm leading-relaxed text-stone-800 shadow-lg dark:border-stone-700 dark:bg-zinc-900 dark:text-stone-200;
+    width: min(22rem, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .source-preview p {
+    margin-top: 0.5rem;
+  }
+}
+
+.blog-post-content a[href^='#source-']::before,
+.source-citation::before {
+  content: '[';
+}
+.blog-post-content a[href^='#source-']::after,
+.source-citation::after {
+  content: ']';
 }

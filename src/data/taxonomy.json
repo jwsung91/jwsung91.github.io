@@ -1,39 +1,66 @@
 {
   "projects": [
-    { "id": "wirestead", "label": "wirestead" },
-    { "id": "ai-curator", "label": "AI Curator" },
-    { "id": "site", "label": "Site" }
+    {
+      "id": "wirestead",
+      "label": "wirestead"
+    },
+    {
+      "id": "ai-curator",
+      "label": "AI Curator"
+    },
+    {
+      "id": "site",
+      "label": "Site"
+    }
   ],
   "kinds": [
-    { "id": "design", "label": "Design" },
-    { "id": "implementation", "label": "Implementation" },
-    { "id": "retrospective", "label": "Retrospective" },
-    { "id": "study", "label": "Study" },
-    { "id": "note", "label": "Note" },
-    { "id": "devlog", "label": "Devlog" }
+    {
+      "id": "design",
+      "label": "Design"
+    },
+    {
+      "id": "implementation",
+      "label": "Implementation"
+    },
+    {
+      "id": "retrospective",
+      "label": "Retrospective"
+    },
+    {
+      "id": "study",
+      "label": "Study"
+    },
+    {
+      "id": "note",
+      "label": "Note"
+    },
+    {
+      "id": "devlog",
+      "label": "Devlog"
+    }
   ],
   "series": [
     {
       "id": "wirestead-design",
       "title": "wirestead 설계 노트",
       "project": "wirestead",
-      "description": "C++ 비동기 통신 라이브러리를 설계하며 정리한 아키텍처 기록입니다."
+      "description": "C++와 비동기 I/O에 익숙한 개발자를 위한 설계 기록입니다. 통신 방식별 구현을 하나의 API로 묶는 과정에서 수명, 동시성, backpressure의 경계를 살펴봅니다."
     },
     {
       "id": "ai-curator-pipeline",
       "title": "AI Curator 파이프라인 구축기",
       "project": "ai-curator",
-      "description": "기술 뉴스 자동 수집·요약·배포 파이프라인 구축 기록입니다."
+      "description": "기술 뉴스 수집·요약·배포를 자동화하려는 개발자를 위한 구축기입니다. Python과 GitHub Actions를 바탕으로 초기 설계가 실제 운영 구조로 바뀐 과정을 읽습니다."
     },
     {
       "id": "llm-core",
       "title": "LLM Core",
-      "description": "Transformer부터 decoding까지, LLM이 텍스트를 생성하는 핵심 원리를 단계별로 정리합니다."
+      "description": "토큰 입력부터 다음 토큰 선택까지, LLM 추론 과정을 이해하려는 개발자를 위한 기초 시리즈입니다. 벡터·행렬의 기본 개념을 알면 수식을 따라가기 쉽습니다."
     },
     {
       "id": "llm-training",
       "title": "LLM Training",
-      "description": "Pretraining부터 chat model이 되기까지 LLM 학습 과정을 정리합니다."
+      "description": "LLM의 추론 흐름을 이해한 독자를 위한 학습 과정 정리입니다. 사전 학습, fine-tuning, 대화 모델로의 전환을 구분합니다. LLM Core를 먼저 읽으면 좋습니다."
     }
   ]
 }

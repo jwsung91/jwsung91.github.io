@@ -11,6 +11,18 @@ tags:
   - decoder
 description: 같은 Transformer block을 쓰면서도 attention mask와 학습 목표에 따라 Encoder-only, Decoder-only, Encoder-Decoder로 갈라지는 이유를 정리했다.
 draft: false
+updatedAt: 2026-09-26
+sources:
+  - id: 1
+    title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'
+    url: 'https://arxiv.org/abs/1810.04805'
+    publisher: 'Devlin et al. · 2018'
+    note: '양방향 문맥을 사용하는 사전 학습과 downstream fine-tuning의 대표 사례입니다.'
+  - id: 2
+    title: 'Attention Is All You Need'
+    url: 'https://arxiv.org/abs/1706.03762'
+    publisher: 'Vaswani et al. · 2017'
+    note: 'Transformer의 encoder-decoder 구조와 attention을 소개한 원 논문입니다. 모든 최신 모델의 구현이 같다는 뜻은 아닙니다.'
 ---
 
 ## 도입: 같은 Transformer인데 왜 구조가 갈라지는가
@@ -92,6 +104,8 @@ flowchart TD
 ---
 
 ## Encoder-only: 양방향 문맥
+
+양방향 문맥을 사전 학습에 활용하는 대표 사례는 BERT다. 모델의 학습 목표와 활용 범위는 원 논문에서 확인할 수 있다. [1](#source-1)
 
 Encoder-only 모델은 mask를 씌우지 않는다. 모든 토큰이 문장 전체를 좌우 양쪽으로 참조한다.
 
@@ -179,6 +193,8 @@ flowchart TD
 ---
 
 ## Encoder-Decoder: 두 구조를 잇기
+
+원래 Transformer는 번역을 위한 encoder-decoder 구조로 제안되었다. 이 절의 기본 구조는 해당 논문을 참고한다. [2](#source-2)
 
 Encoder-Decoder는 이름 그대로 두 계층을 모두 쓴다.
 

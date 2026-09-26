@@ -4,13 +4,14 @@ import { getBlogPath } from '../lib/blog';
 
 interface Props {
   title: string;
+  href: string;
   current: number;
   total: number;
   previousPost: CollectionEntry<'blog'> | null;
   nextPost: CollectionEntry<'blog'> | null;
 }
 
-const { title, current, total, previousPost, nextPost } = Astro.props;
+const { title, href, current, total, previousPost, nextPost } = Astro.props;
 const nextPostClass = previousPost
   ? 'group block sm:text-right'
   : 'group block sm:text-right sm:col-start-2';
@@ -21,7 +22,7 @@ const nextPostClass = previousPost
   aria-label={`${title} series navigation`}
 >
   <p class="mb-5 font-mono text-sm text-stone-500">
-    {title}
+    <a href={href} class="hover:underline">{title} · 전체 순서 보기</a>
     {current} / {total}
   </p>
 
