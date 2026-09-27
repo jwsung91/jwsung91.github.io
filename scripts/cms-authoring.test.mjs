@@ -119,6 +119,7 @@ async function getCmsExtensions() {
     .readFileSync('public/admin/authoring.js', 'utf8')
     .replace(/^import[\s\S]*?from '[^']+';/gm, '');
   const context = {
+    installDeploymentStatus() {},
     writingTemplates,
     citationMarkdown,
     nextSourceId,
@@ -263,5 +264,16 @@ test('preSave strips the writing helper and enforces publishing checks on transi
   assert.throws(
     () => hook({ entry: entry({ ...data, draft: false }) }),
     /요약/,
+  );
+});
+
+test('unsupported prose is rejected before publishing but code examples and drafts are allowed', () => {
+  assert.ok(
+    validate({}, '설명\n{: .prompt-info }').some((e) => e.includes('Jekyll')),
+  );
+  assert.deepEqual(validate({ draft: true }, '설명\n{: .prompt-info }'), []);
+  assert.deepEqual(validate({}, '```md\n{: .prompt-info }\n```'), []);
+  assert.ok(
+    validate({ updatedAt: 'not-a-date' }).some((e) => e.includes('수정일')),
   );
 });

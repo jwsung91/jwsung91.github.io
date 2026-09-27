@@ -44,6 +44,9 @@ export function validateBlogEntry(
   if (!data.date || Number.isNaN(new Date(data.date).getTime())) {
     fail('올바른 작성일을 입력하세요.');
   }
+  if (data.updatedAt && Number.isNaN(new Date(data.updatedAt).getTime())) {
+    fail('올바른 수정일을 입력하세요.');
+  }
   if (
     publishing &&
     checkBody &&
@@ -227,6 +230,11 @@ export function validateBlogEntry(
     })
     .join('\n')
     .replace(/`+[^`]*`+/g, '');
+  if (publishing && checkBody && prose.includes('{: .prompt-')) {
+    fail(
+      '지원하지 않는 Jekyll 강조 문법입니다. {: .prompt-... } 부분을 지우고 인용문(>)을 사용하세요.',
+    );
+  }
   for (const citation of publishing
     ? prose.matchAll(/\]\(#source-(\d+)\)/g)
     : []) {

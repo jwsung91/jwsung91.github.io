@@ -109,3 +109,37 @@
   padding-inline-start: 1rem;
   font-size: 0.875rem;
 }
+
+.cms-deployment {
+  position: fixed;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  z-index: 100;
+  max-width: min(24rem, calc(100vw - 1.5rem));
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 2px 10px #0002;
+  font:
+    0.85rem/1.6 system-ui,
+    sans-serif;
+}
+.cms-deployment summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cms-deployment p {
+  margin: 0.6rem 0;
+}
+.cms-deployment button {
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+.cms-deployment a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}

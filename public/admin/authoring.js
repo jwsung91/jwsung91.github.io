@@ -4,6 +4,7 @@ import {
   normalizeTags,
   validateBlogEntry,
 } from './content-rules.js';
+import { installDeploymentStatus } from './deployment-status.js';
 import { writingTemplates } from './writing-templates.js';
 
 const { CMS, createClass, createElement: h } = window;
@@ -336,6 +337,8 @@ async function start() {
       return tags === undefined ? entry : entry.setIn(['data', 'tags'], tags);
     },
   });
+
+  installDeploymentStatus(CMS);
 
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   CMS.init({

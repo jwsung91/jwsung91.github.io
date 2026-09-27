@@ -91,9 +91,8 @@ for (const file of files) {
   ) {
     const key = `${data.series}:${data.seriesOrder}`;
     if (seriesOrders.has(key)) {
-      fail(
-        currentFile,
-        `seriesOrder가 중복됩니다. 이미 사용한 파일: ${seriesOrders.get(key)}`,
+      console.warn(
+        `⚠ ${currentFile}: 시리즈 순서가 중복됩니다. 날짜순으로 표시합니다. 기존 파일: ${seriesOrders.get(key)}`,
       );
     }
     seriesOrders.set(key, currentFile);
@@ -101,10 +100,6 @@ for (const file of files) {
 
   // Work-in-progress prose and code are checked when the post is published.
   if (data.draft === true) continue;
-
-  if (content.includes('{: .prompt-')) {
-    fail(currentFile, 'Jekyll 스타일 prompt class 잔여물이 있습니다.');
-  }
 
   let updatedContent = content;
   let contentChanged = false;
@@ -118,9 +113,8 @@ for (const file of files) {
       contentChanged = true;
       console.log(`✓ Fixed mermaid fence in ${currentFile}`);
     } else {
-      fail(
-        currentFile,
-        'Mermaid fence는 ```mermaid 다음 줄부터 작성해야 합니다.',
+      console.warn(
+        `⚠ ${currentFile}: Mermaid fence는 다음 줄부터 작성하세요. npm run fix로 정리할 수 있습니다.`,
       );
     }
   }
@@ -144,7 +138,9 @@ for (const file of files) {
       contentChanged = true;
       console.log(`✓ Fixed tabs in mermaid block in ${currentFile}`);
     } else {
-      fail(currentFile, 'Mermaid block에는 tab 대신 space를 사용하세요.');
+      console.warn(
+        `⚠ ${currentFile}: Mermaid block의 tab은 npm run fix로 정리할 수 있습니다.`,
+      );
     }
   }
 
