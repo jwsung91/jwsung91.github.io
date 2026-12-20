@@ -38,7 +38,27 @@ title: About
 
 ---
 
-## 설계와 문제 해결 사례
+## Open Source Projects
+
+**[wirestead](https://github.com/wirestead/wirestead)** — Author / Maintainer  
+2025 – Present
+
+- Serial, TCP, UDP, UDS를 하나의 C++20 비동기 API로 다루는 크로스 플랫폼(Linux, macOS, Windows) 통신 라이브러리
+- 메시지 framing, TCP TLS, Serial RS-485, UDP multicast 등 장치 통신 기능 지원
+- RuntimeStats 기반 런타임 관측과 ROS 2 diagnostics 연동
+- vcpkg, ROS 2 apt, PyPI 패키지 제공
+
+**[platmon](https://github.com/platmon/platmon)** — Author / Maintainer  
+2026 – Present
+
+- Jetson, Raspberry Pi 등 Linux 보드와 Windows 11 PC를 위한 단일 정적 바이너리 경량 디바이스 모니터
+- 백그라운드 서비스 하나가 수집한 스냅샷을 터미널, 웹 대시보드, 트레이, HTTP API로 제공
+- CPU, GPU/NPU, 메모리, PSI, 네트워크, 디스크, 온도, 전력 레일, 팬, 전원 모드 측정
+- APT·RPM 패키지와 Windows 설치 프로그램 제공, platmon-hub로 여러 장치 통합 모니터링
+
+---
+
+## 개발 노트
 
 - [wirestead 설계 배경](/blog/2026-05-31-wirestead-설계-배경/): TCP, UDP, Serial, UDS를 일관된 API로 묶기 위한 문제 정의와 설계 목표.
 - [TCP 지연 분석](/blog/2026-07-02-wirestead-tcp-nodelay-트러블슈팅/): 반복되는 44ms 지연을 추적하고 라이브러리 기본값을 검토한 과정.

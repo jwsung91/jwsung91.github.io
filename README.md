@@ -113,4 +113,4 @@ Node.js 22 이상 필요.
 이 레포가 블로그까지 통합 운영. 나머지 서브패스는 별도 레포:
 
 - `/ai-curator/` — AI 큐레이션 ([jwsung91/ai-curator](https://github.com/jwsung91/ai-curator), Astro)
-- `/wirestead/` — 라이브러리 문서 ([jwsung91/wirestead](https://github.com/jwsung91/wirestead), Doxygen)
+- wirestead 라이브러리 문서는 별도 조직으로 이전: [wirestead.github.io/wirestead](https://wirestead.github.io/wirestead/) ([wirestead/wirestead](https://github.com/wirestead/wirestead), Doxygen)
