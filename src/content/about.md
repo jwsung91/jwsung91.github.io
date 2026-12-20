@@ -30,9 +30,9 @@ title: About
 **Robotics Software Engineer** — LG Electronics  
 2018 – 2022
 
-- LG CLOi 서비스 로봇 플랫폼 핵심 모듈 개발 및 HW/SW 통합 설계
-- 서비스 로봇 양산화를 위한 시스템 안정화 및 소프트웨어 최적화
-- 로봇 안전 시스템 설계 및 기능 구현
+- LG CLOi 서비스 로봇 2세대 모델 개발 및 3세대 플랫폼 구조 설계
+- 자율주행·센서 시스템 설계 및 통합, 호텔·병원·전시장 실증을 거친 상용화
+- 로봇 안전 시스템 설계 및 안전 인증 절차 수립
 
 > **전체 경력 및 상세 프로젝트 성과는 [LinkedIn](https://www.linkedin.com/in/jwsung91/)에서 확인하실 수 있습니다.**
 
