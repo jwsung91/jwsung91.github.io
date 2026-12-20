@@ -8,5 +8,5 @@ tags:
   - llm
   - astro
   - automation
-order: 2
+order: 3
 ---
