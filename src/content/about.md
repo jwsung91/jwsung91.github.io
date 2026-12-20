@@ -38,6 +38,24 @@ title: About
 
 ---
 
+## Open Source Projects
+
+**[wirestead](https://github.com/jwsung91/wirestead)** — Author / Maintainer  
+2026 – Present
+
+- TCP, UDP, Serial, UDS를 단일 C++ 비동기 인터페이스로 다루는 통신 라이브러리 설계
+- v0.10.2를 PyPI, ROS(bloom/rosdistro), vcpkg 세 채널에 동시 배포
+- v0.9.6 → v0.10 사이 Jetson Orin에서 발생한 지연 회귀를 분석하고 수정
+
+**platmon** — Contributor  
+2026 – Present
+
+- 핵심 구현의 Rust 이식 및 1.10.0, 1.11.0 릴리스
+- 에너지(전력) 측정 기능 설계 및 구현
+- 모듈 구조 리팩터링, flaky 테스트 수정, Windows 장시간(soak) 테스트로 메모리 회귀 검증
+
+---
+
 ## 설계와 문제 해결 사례
 
 - [wirestead 설계 배경](/blog/2026-05-31-wirestead-설계-배경/): TCP, UDP, Serial, UDS를 일관된 API로 묶기 위한 문제 정의와 설계 목표.
