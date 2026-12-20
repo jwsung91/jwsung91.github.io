@@ -38,6 +38,26 @@ title: About
 
 ---
 
+## Patents & Awards
+
+- **Patent** — Robot and Driving Control Method Thereof (WO2025183351A1, 2025): IR 근접 센싱을 포인트 클라우드 매핑에 통합한 AMR 장애물 감지
+- **Best Performance Award** — 물류 자동화를 위한 표준 AMR 시스템 설계 및 배포 (Samsung Electronics, 2024)
+- **Excellence Award** — 사내 코딩 에이전트 기반 SW 품질 프로세스 자동화 (Samsung Electronics, 2025)
+
+---
+
+## Publications
+
+서울대학교 석사 과정에서 MEMS 관성센서와 생체모방 각속도 센싱을 연구했습니다. 전체 목록은 [Google Scholar](https://scholar.google.com/citations?user=NoDvHCMAAAAJ)에서 확인하실 수 있습니다.
+
+- A Biomimetic Angular Velocity Measurement Method to Achieve Robustness to External Acoustic Attacks — IMETI 2020
+- A New Simple Fabrication Method for Silicon Nanowire-based Accelerometers — Transducers 2019
+- Characterization of the Piezoresistive Effects of Silicon Nanowires — *Sensors*, 2018
+- Increased Piezoresistive Effects of Silicon Nanowires for Effective Biomimetic Sensing — IEEE MEMS 2018
+- Multi-Robot Path Finding Testbed in Wireless Networks against Malicious Attacks — ICCAS 2018
+
+---
+
 ## 개발 노트
 
 - [wirestead 설계 배경](/blog/2026-05-31-wirestead-설계-배경/): TCP, UDP, Serial, UDS를 일관된 API로 묶기 위한 문제 정의와 설계 목표.
