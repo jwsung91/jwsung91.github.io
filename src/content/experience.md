@@ -20,7 +20,7 @@ title: Experience
 - 자율주행·센서 시스템 설계 및 통합, 호텔·병원·전시장 실증을 거친 상용화
 - 로봇 안전 시스템 설계 및 안전 인증 절차 수립
 
-> **전체 경력 및 상세 프로젝트 성과는 [LinkedIn](https://www.linkedin.com/in/jwsung91/)에서 확인하실 수 있습니다.**
+전체 경력: [LinkedIn](https://www.linkedin.com/in/jwsung91/)
 
 ---
 
@@ -34,10 +34,12 @@ title: Experience
 
 ## Publications
 
-서울대학교 석사 과정에서 MEMS 관성센서와 생체모방 각속도 센싱을 연구했습니다. 전체 목록은 [Google Scholar](https://scholar.google.com/citations?user=NoDvHCMAAAAJ)에서 확인하실 수 있습니다.
+서울대학교 석사 과정에서 MEMS 관성센서와 생체모방 각속도 센싱을 연구했습니다.
 
 - A Biomimetic Angular Velocity Measurement Method to Achieve Robustness to External Acoustic Attacks — IMETI 2020
 - A New Simple Fabrication Method for Silicon Nanowire-based Accelerometers — Transducers 2019
 - Characterization of the Piezoresistive Effects of Silicon Nanowires — _Sensors_, 2018
 - Increased Piezoresistive Effects of Silicon Nanowires for Effective Biomimetic Sensing — IEEE MEMS 2018
 - Multi-Robot Path Finding Testbed in Wireless Networks against Malicious Attacks — ICCAS 2018
+
+전체 목록: [Google Scholar](https://scholar.google.com/citations?user=NoDvHCMAAAAJ)
