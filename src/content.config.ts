@@ -94,4 +94,11 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { projects, blog, about };
+const experience = defineCollection({
+  loader: glob({ pattern: 'experience.md', base: './src/content' }),
+  schema: z.object({
+    title: z.string().default('Experience'),
+  }),
+});
+
+export const collections = { projects, blog, about, experience };

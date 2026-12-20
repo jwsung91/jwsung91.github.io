@@ -183,6 +183,21 @@ collections:
               - raw
               - rich_text
         preview_path: about/
+      - label: 경력 페이지
+        name: experience
+        file: src/content/experience.md
+        fields:
+          - label: Title
+            name: title
+            widget: hidden
+            default: Experience
+          - label: 본문
+            name: body
+            widget: markdown
+            modes:
+              - raw
+              - rich_text
+        preview_path: experience/
   - name: projects
     label: 프로젝트
     folder: src/content/projects
