@@ -21,7 +21,7 @@ title: About
 ## Professional Experience
 
 **Staff Engineer** — Samsung Electronics  
-2022 – Present (2022–2024 Robotics Software Engineer)
+2022 – Present
 
 - HAL·어댑터 계층 기반 크로스 플랫폼 AMR 플랫폼 아키텍처 설계
 - 관제·설비 연동 인터페이스와 미들웨어 설계, 멀티 아키텍처 빌드·FOTA 배포 체계 구축
