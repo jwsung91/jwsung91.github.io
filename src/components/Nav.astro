@@ -6,6 +6,7 @@ const pathname =
 
 const items = [
   { label: 'About', href: '/about', key: 'about' },
+  { label: 'Experience', href: '/experience', key: 'experience' },
   { label: 'Projects', href: '/projects', key: 'projects' },
   { label: 'Blog', href: '/blog/', key: 'blog' },
   {
@@ -23,6 +24,10 @@ const isRouteActive = (key: string) => {
 
   if (key === 'about') {
     return pathname === '/about';
+  }
+
+  if (key === 'experience') {
+    return pathname === '/experience';
   }
 
   if (key === 'projects') {

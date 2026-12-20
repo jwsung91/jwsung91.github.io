@@ -4,6 +4,32 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjectPath, sortProjects } from '../../lib/projects';
 
 const projects = sortProjects(await getCollection('projects'));
+
+const devNotes = [
+  {
+    title: 'wirestead 설계 배경',
+    href: '/blog/2026-05-31-wirestead-설계-배경/',
+    summary:
+      'TCP, UDP, Serial, UDS를 일관된 API로 묶기 위한 문제 정의와 설계 목표.',
+  },
+  {
+    title: 'TCP 지연 분석',
+    href: '/blog/2026-07-02-wirestead-tcp-nodelay-트러블슈팅/',
+    summary: '반복되는 44ms 지연을 추적하고 라이브러리 기본값을 검토한 과정.',
+  },
+  {
+    title: 'UDP backpressure 데드락 분석',
+    href: '/blog/2026-07-02-wirestead-udp-backpressure-데드락-트러블슈팅/',
+    summary:
+      'queue 정리와 lost wakeup을 구분하고, 수정과 검증의 한계를 기록한 사례.',
+  },
+  {
+    title: 'AI Curator 실제 구현',
+    href: '/blog/2026-04-25-ai-curator-파이프라인-구축기--실제-구현/',
+    summary:
+      '초기 설계를 단순화해 기술 뉴스 자동화 파이프라인으로 구현한 기록.',
+  },
+];
 ---
 
 <BaseLayout
@@ -72,5 +98,28 @@ const projects = sortProjects(await getCollection('projects'));
         ))
       }
     </ul>
+
+    <section class="mt-16">
+      <h2
+        class="mb-4 text-2xl font-semibold text-stone-900 dark:text-stone-100"
+      >
+        개발 노트
+      </h2>
+      <ul class="space-y-3">
+        {
+          devNotes.map((note) => (
+            <li class="text-base leading-relaxed text-stone-700 dark:text-stone-300">
+              <a
+                href={note.href}
+                class="text-azure-600 dark:text-azure-400 hover:underline"
+              >
+                {note.title}
+              </a>
+              : {note.summary}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </main>
 </BaseLayout>
