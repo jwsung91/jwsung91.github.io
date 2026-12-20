@@ -58,7 +58,7 @@ title: About
 
 ---
 
-## 설계와 문제 해결 사례
+## 개발 노트
 
 - [wirestead 설계 배경](/blog/2026-05-31-wirestead-설계-배경/): TCP, UDP, Serial, UDS를 일관된 API로 묶기 위한 문제 정의와 설계 목표.
 - [TCP 지연 분석](/blog/2026-07-02-wirestead-tcp-nodelay-트러블슈팅/): 반복되는 44ms 지연을 추적하고 라이브러리 기본값을 검토한 과정.
