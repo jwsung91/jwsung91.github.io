@@ -40,13 +40,13 @@ title: About
 
 ## Open Source Projects
 
-**[wirestead](https://github.com/jwsung91/wirestead)** — Author / Maintainer  
+**[wirestead](https://github.com/wirestead/wirestead)** — Author / Maintainer  
 2025 – Present
 
-- TCP, UDP, Serial, UDS를 하나의 C++ 비동기 API로 사용하는 통신 라이브러리
-- Reliable / BestEffort 채널, backpressure 제어, 메시지 framing 지원
-- RuntimeStats와 Diagnostics로 연결 상태, 송수신량, drop 관측
-- Python(PyPI), ROS 2, vcpkg 패키지 제공
+- Serial, TCP, UDP, UDS를 하나의 C++20 비동기 API로 다루는 크로스 플랫폼(Linux, macOS, Windows) 통신 라이브러리
+- 메시지 framing, TCP TLS, Serial RS-485, UDP multicast 등 장치 통신 기능 지원
+- RuntimeStats 기반 런타임 관측과 ROS 2 diagnostics 연동
+- vcpkg, ROS 2 apt, PyPI 패키지 제공
 
 **[platmon](https://github.com/platmon/platmon)** — Author / Maintainer  
 2026 – Present

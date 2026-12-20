@@ -7,6 +7,6 @@ tags:
   - networking
 status: active
 order: 1
-repo: https://github.com/jwsung91/wirestead
-url: https://jwsung91.github.io/wirestead/
+repo: https://github.com/wirestead/wirestead
+url: https://wirestead.github.io/wirestead/
 ---
