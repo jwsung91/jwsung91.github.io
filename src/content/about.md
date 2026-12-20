@@ -52,7 +52,7 @@ title: About
 
 - A Biomimetic Angular Velocity Measurement Method to Achieve Robustness to External Acoustic Attacks — IMETI 2020
 - A New Simple Fabrication Method for Silicon Nanowire-based Accelerometers — Transducers 2019
-- Characterization of the Piezoresistive Effects of Silicon Nanowires — *Sensors*, 2018
+- Characterization of the Piezoresistive Effects of Silicon Nanowires — _Sensors_, 2018
 - Increased Piezoresistive Effects of Silicon Nanowires for Effective Biomimetic Sensing — IEEE MEMS 2018
 - Multi-Robot Path Finding Testbed in Wireless Networks against Malicious Attacks — ICCAS 2018
 
