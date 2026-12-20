@@ -41,7 +41,7 @@ title: About
 ## Open Source Projects
 
 **[wirestead](https://github.com/jwsung91/wirestead)** — Author / Maintainer  
-2026 – Present
+2025 – Present
 
 - TCP, UDP, Serial, UDS를 하나의 C++ 비동기 API로 사용하는 통신 라이브러리
 - Reliable / BestEffort 채널, backpressure 제어, 메시지 framing 지원
