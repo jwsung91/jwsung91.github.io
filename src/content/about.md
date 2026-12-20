@@ -21,11 +21,11 @@ title: About
 ## Professional Experience
 
 **Staff Engineer** — Samsung Electronics  
-2022 – Present
+2022 – Present (2022–2024 Robotics Software Engineer)
 
-- AMR 플랫폼의 HW/SW 인터페이스 표준화 및 모듈형 소프트웨어 아키텍처 설계
-- 서비스 로봇 및 산업용 AMR의 모듈형 HW/SW 통합 아키텍처 설계
-- 로봇 안전 시스템 설계 및 구현
+- HAL·어댑터 계층 기반 크로스 플랫폼 AMR 플랫폼 아키텍처 설계
+- 관제·설비 연동 인터페이스와 미들웨어 설계, 멀티 아키텍처 빌드·FOTA 배포 체계 구축
+- 인도·인도네시아·베트남 생산 법인 AMR 물류 시스템 구축, 로봇 안전 시스템 설계
 
 **Robotics Software Engineer** — LG Electronics  
 2018 – 2022
