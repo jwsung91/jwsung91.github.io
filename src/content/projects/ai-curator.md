@@ -1,6 +1,6 @@
 ---
 title: ai-curator
-description: GitHub Actions와 Gemini API로 로보틱스·AI 기술 소식을 수집·요약해 평일 데일리와 주간 리포트로 배포하는 AI 큐레이션 프로젝트입니다.
+description: GitHub Actions와 Claude API로 로보틱스·AI 기술 소식을 수집·요약해 평일 데일리와 주간 리포트로 배포하는 AI 큐레이션 프로젝트입니다.
 status: active
 repo: https://github.com/jwsung91/ai-curator
 url: https://jwsung91.github.io/ai-curator/
