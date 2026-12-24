@@ -85,6 +85,11 @@ const legacyRedirects = {
   ),
 };
 
+// 외부 프로필을 짧은 주소로 공유하기 위한 리다이렉트.
+const profileRedirects = {
+  '/scholar': 'https://scholar.google.com/citations?user=NoDvHCMAAAAJ',
+};
+
 export default defineConfig({
   site: 'https://jwsung91.github.io',
   integrations: [
@@ -92,7 +97,7 @@ export default defineConfig({
       filter: (page) => !new URL(page).pathname.startsWith('/admin/'),
     }),
   ],
-  redirects: { ...legacyRedirects, '/now': '/' },
+  redirects: { ...legacyRedirects, ...profileRedirects, '/now': '/' },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkMermaid],
